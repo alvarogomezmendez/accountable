@@ -1,3 +1,8 @@
+---
+name: Brand
+description: Accuntable's fonts, colors and tone. Use for any UI work.
+---
+
 # Brand
 
 ## Fonts
