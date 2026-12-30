@@ -51,7 +51,7 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 - Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before.
 - It works in the current version of Chrome. Other browsers aren't a requirement.
 - There's no fixed deadline.
-- One documented command resets the data to the sample data, to start again from scratch.
+- One documented command resets the data to the sample data, to start again from scratch. Another empties it, to start real work. Both save a backup first.
 - Not in the MVP: sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Success criteria
