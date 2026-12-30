@@ -1,0 +1,107 @@
+@import 'tailwindcss';
+
+/* The brand, defined once. Colors ending in -dark are for small text, and behind small white text. */
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-page: #f0f4f5;
+  --color-ink: #073b4c;
+  --color-quiet: #4a6b78;
+  --color-line: #e3e9ec;
+  --color-edge: #9fb3bb;
+
+  --color-sea: #06d6a0;
+  --color-sea-dark: #037c5d;
+  --color-marigold: #ffc145;
+  --color-marigold-dark: #8a6825;
+  --color-coral: #f78c6b;
+  --color-coral-dark: #a15b46;
+  --color-cerulean: #118ab2;
+  --color-cerulean-dark: #0f7799;
+  --color-raspberry: #ef476f;
+  --color-raspberry-dark: #c43a5b;
+
+  --color-sea-tint: #d5f6ec;
+  --color-marigold-tint: #fff0cf;
+  --color-coral-tint: #fde3da;
+  --color-cerulean-tint: #d2e9f1;
+  --color-ink-tint: #d3dde1;
+  --color-raspberry-tint: #fce4ea;
+
+  --font-sans: 'Instrument Sans Variable', sans-serif;
+  --font-serif: 'Instrument Serif', serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+
+  --radius-panel: 14px;
+  --shadow-panel: 0 2px 10px #073b4c0a;
+  --shadow-lift: 0 6px 18px #073b4c2e;
+  --shadow-float: 0 12px 40px #073b4c33;
+
+  --animate-slide-in: slide-in 0.22s ease-out;
+  --animate-fade-in: fade-in 0.16s ease-out;
+
+  @keyframes slide-in {
+    from {
+      transform: translateX(48px);
+      opacity: 0;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-page);
+    /* Keeps the page still when a long list appears and brings a scroll bar. */
+    scrollbar-gutter: stable;
+  }
+  body {
+    font: 14px/1.4 var(--font-sans);
+    color: var(--color-ink);
+  }
+  h1 {
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  h2 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  button,
+  [role='button'],
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-cerulean);
+    outline-offset: 2px;
+  }
+}
+
+/* Money, percentages, dates in tables and headline figures, so digits line up. */
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
