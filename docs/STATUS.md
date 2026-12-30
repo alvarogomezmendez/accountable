@@ -2,6 +2,8 @@
 
 The MVP is built, on the `feature/mvp` branch. It does everything in `docs/spec.md`, and looks like mockup B.
 
+The docs are organized for future changes: `docs/spec.md` describes the product as it stands, and each change has a folder in `docs/changes/`.
+
 ## Setting up, once
 
 This needs an internet connection.
@@ -40,5 +42,5 @@ If a port is taken, set `ACCOUNTABLE_PORT` (5173) or `ACCOUNTABLE_API_PORT` (800
 ## Still to do
 
 - Try `npm run dev` on Windows and Linux. It has only been run on a Mac.
-- Use it for a real week of work, starting with `npm run clear` (success criterion 9).
+- Use it for a real week of work, starting with `npm run clear` (success criterion 9 in `docs/changes/mvp/intent.md`).
 - Before the first change to the database's tables, add Alembic migrations so existing data survives.
