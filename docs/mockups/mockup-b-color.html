@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Accountable mockup B</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif&family=JetBrains+Mono:wght@400..700&display=swap">
+<!-- Mockup B, Color: the pipeline leads, in large blocks of brand color. Add #pipeline to the address for the board. -->
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { font: 14px/1.4 'Instrument Sans', sans-serif; color: #073B4C; background: #F0F4F5; display: grid; grid-template-columns: 196px minmax(0, 1fr); min-height: 100vh }
+  h1 { font-size: 44px; font-weight: 700; letter-spacing: -.045em; line-height: 1 } h2 { font-size: 20px; font-weight: 700; letter-spacing: -.02em }
+  .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; letter-spacing: -.04em }
+  .quiet { color: #4A6B78 } .icon { flex: none }
+  aside { background: #fff; padding: 30px 12px } .side { position: sticky; top: 30px }
+  .brand { font-size: 24px; font-weight: 700; letter-spacing: -.05em; padding: 0 12px 34px }
+  .nav { display: flex; gap: 10px; align-items: center; padding: 11px 12px; border-radius: 8px; color: #073B4C; text-decoration: none; font-weight: 500; margin-bottom: 4px }
+  a.nav:hover { background: #F0F4F5 } .nav[aria-current] { background: #073B4C; color: #fff }
+  a:focus-visible, button:focus-visible { outline: 3px solid #118AB2; outline-offset: 2px }
+  main { padding: 30px 28px 36px; min-width: 0 }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px }
+  .title { display: flex; align-items: center; gap: 20px } .due { display: flex; gap: 6px; background: none; border: 0; padding: 4px; border-radius: 8px; font: inherit; color: inherit; cursor: pointer } .due .tag { font-size: 13px; padding: 5px 10px }
+  .add { font: 600 15px 'Instrument Sans'; color: #073B4C; background: #06D6A0; border: 0; border-radius: 8px; padding: 13px 20px 13px 15px; display: flex; gap: 6px; align-items: center; cursor: pointer; white-space: nowrap }
+  .figures { display: grid; grid-template-columns: 1.15fr .8fr 1.15fr 1fr; gap: 24px; margin-bottom: 26px }
+  .figures b { display: block; font-size: 40px; font-weight: 700; letter-spacing: -.07em; line-height: 1.2 }
+  .mosaic { display: flex; gap: 4px; margin-bottom: 14px } .block { border-radius: 10px; padding: 18px; height: 216px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; text-decoration: none }
+  .block h3 { font-size: 17px; font-weight: 600 } .block b { display: block; font-size: 32px; font-weight: 700; letter-spacing: -.07em; line-height: 1.2 } .block p { font-size: 13px; font-weight: 500 }
+  .panel { background: #fff; border-radius: 14px; padding: 22px; min-width: 0; box-shadow: 0 2px 10px #073b4c0a }
+  .row { display: grid; gap: 14px; margin-bottom: 14px } .r1 { grid-template-columns: 1.55fr 1fr } .r2 { grid-template-columns: 1fr 1fr .95fr }
+  .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px }
+  .funnel { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; height: 236px } .funnel div { display: flex; flex-direction: column; justify-content: flex-end; font-size: 12px }
+  .funnel i { display: block; border-radius: 6px 6px 0 0; margin: 5px 0 8px } .funnel .num { font-size: 14px; font-weight: 700 }
+  .list { height: 408px; overflow-y: auto; margin-right: -8px; padding-right: 8px } .item { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: center; padding: 8px 0 } .item p { font-weight: 600; line-height: 1.3 } .item small { font-size: 12px }
+  .tick { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #9FB3BB; background: #fff; padding: 0; cursor: pointer }
+  .tag { font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: #E3E9EC; white-space: nowrap } .overdue, .late { background: #C43A5B; color: #fff } .today { background: #FFC145 }
+  .board-page { height: 100vh; display: flex; flex-direction: column; padding-bottom: 0 } .board-page header { margin-bottom: 22px }
+  .end { display: flex; align-items: center; gap: 34px } .end b { display: block; font-size: 26px; font-weight: 700; letter-spacing: -.06em; line-height: 1.2 }
+  .board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; flex: 1; min-height: 0 }
+  .col { display: flex; flex-direction: column; min-height: 0; border-radius: 12px 12px 0 0 } .top { border-radius: 12px; padding: 14px; position: relative }
+  .top h2 { font-size: 16px; letter-spacing: -.01em } .top b { display: block; font-size: 23px; font-weight: 700; letter-spacing: -.07em; margin-top: 16px; line-height: 1.2 } .top p { font-size: 12px; font-weight: 500 }
+  .plus { position: absolute; top: 9px; right: 9px; width: 30px; height: 30px; border: 0; border-radius: 8px; background: #fff; color: #073B4C; display: grid; place-items: center; cursor: pointer }
+  .cards { flex: 1; overflow-y: auto; padding: 8px 8px 24px; scrollbar-width: none } .card { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 8px; cursor: grab } .card:hover { box-shadow: 0 6px 18px #073b4c2e }
+  .card .num { font-size: 19px; font-weight: 700; letter-spacing: -.06em } .card h3 { font-size: 13.5px; font-weight: 600; line-height: 1.3; margin-top: 5px } .card p { font-size: 12px }
+  .line1, .foot { display: flex; justify-content: space-between; align-items: center } .foot { font-size: 12px; margin-top: 9px } .foot .num { font-size: 12px; font-weight: 600 } .late { font-size: 11px; font-weight: 600; border-radius: 5px; padding: 2px 7px }
+</style>
+</head>
+<body>
+<aside><div class="side"><div class="brand">Accountable</div><nav id="nav"></nav></div></aside>
+<main id="main"></main>
+<script src="shared.js"></script>
+<script>
+const add = `<button class="add">${icon('plus')}Add deal</button>`
+const figure = (label, value, note) => `<div><span>${label}</span><b class="num">${value}</b><span class="quiet">${note}</span></div>`
+
+const count = state => FOLLOW_UPS.filter(f => f.state === state).length
+
+const dashboard = () => `
+<header><div class="title"><h1>Dashboard</h1><button class="due" onclick="document.getElementById('follow-ups').scrollIntoView({ block: 'center' })"><span class="tag overdue">${count('overdue')} overdue</span><span class="tag today">${count('today')} due today</span></button></div>${add}</header>
+<section class="figures" aria-label="Headline figures">
+  ${figure('Revenue won this month', money(THIS_MONTH.revenue), `${money(LAST_MONTH.revenue)} last month`)}
+  ${figure('Deals won this month', THIS_MONTH.count, `${LAST_MONTH.count} last month`)}
+  ${figure('Open pipeline', money(openTotals.value), plural(openTotals.count, 'open deal'))}
+  ${figure('Expected revenue', money(openTotals.expected), 'Value times probability')}
+</section>
+<section class="mosaic" aria-label="Open pipeline by stage">${OPEN.map(s => { const t = totals(dealsIn(s.id)); return `<a href="#pipeline" class="block" style="flex:${t.value} 1 0;background:${solid(s)};color:${s.ink}"><div><h3>${s.name}</h3><p>${plural(t.count, 'deal')}</p></div><div><b class="num">${short(t.value)}</b><p>${short(t.expected)} expected</p></div></a>` }).join('')}</section>
+<div class="row r1">
+  <section class="panel"><div class="head"><h2>Revenue won</h2><span class="quiet">Last 12 months</span></div><div id="line"></div></section>
+  <section class="panel"><div class="head"><h2>Sales funnel</h2><span class="quiet">Value reaching each stage</span></div>
+    <div class="funnel">${FUNNEL.map(s => `<div><span class="num">${short(s.value)}</span><i style="height:${s.value / FUNNEL[0].value * 180}px;background:${s.color}"></i>${s.name}</div>`).join('')}</div></section>
+</div>
+<div class="row r2" style="margin:0">
+  <section class="panel" id="follow-ups"><div class="head"><h2>Follow-ups</h2><span class="quiet">9 open, 3 overdue</span></div><div class="list">
+    ${FOLLOW_UPS.map(f => `<div class="item"><button class="tick" aria-label="Mark done: ${f.text}" title="Mark done"></button><div><p>${f.text}</p><small class="quiet">${f.on}, ${day(f.date)}</small></div><span class="tag ${f.state}">${stateLabel(f)}</span></div>`).join('')}</div></section>
+  <section class="panel"><div class="head"><h2>Recent activity</h2></div><div class="list">
+    ${RECENT.map(a => `<div class="item" style="grid-template-columns:24px 1fr">${icon(a.type, 20)}<div><p>${a.text}</p><small class="quiet">${a.on}, ${a.when}</small></div></div>`).join('')}</div></section>
+  <section class="panel"><div class="head"><h2>Deals won</h2><span class="quiet">Last 12 months</span></div><div id="bars"></div></section>
+</div>`
+
+const pipeline = () => `
+<header><h1>Pipeline</h1><div class="end"><div><span>Open pipeline</span><b class="num">${money(openTotals.value)}</b></div><div><span>Expected revenue</span><b class="num">${money(openTotals.expected)}</b></div>${add}</div></header>
+<div class="board">${STAGES.map(s => { const list = dealsIn(s.id), t = totals(list); return `<section class="col" style="background:${s.tint}">
+  <div class="top" style="background:${solid(s)};color:${s.ink}"><h2>${stageName(s)}</h2><p>${plural(t.count, 'deal')}</p><b class="num">${money(t.value)}</b><p>${money(t.expected)} expected</p><button class="plus" aria-label="Add deal to ${s.name}" title="Add deal">${icon('plus')}</button></div>
+  <div class="cards">${list.map(d => `<article class="card"><div class="line1"><span class="num">${money(d.value)}</span>${d.late ? '<span class="late">Late</span>' : ''}</div><h3>${d.name}</h3><p class="quiet">${d.org}</p><div class="foot"><span class="num">${d.prob}%</span><span class="quiet">${day(d.close)}</span></div></article>`).join('')}</div></section>` }).join('')}</div>`
+
+start(view => {
+  document.getElementById('nav').innerHTML = nav(view)
+  const main = document.getElementById('main')
+  main.className = view === 'pipeline' ? 'board-page' : ''
+  main.innerHTML = view === 'pipeline' ? pipeline() : dashboard()
+  if (view === 'dashboard') { lineChart(document.getElementById('line'), { height: 236, stroke: '#073B4C', fill: '#06D6A0', width: 3 }); barChart(document.getElementById('bars'), { height: 398, thickness: 20, initials: true }) }
+})
+</script>
+</body>
+</html>

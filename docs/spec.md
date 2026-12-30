@@ -92,7 +92,7 @@ Rules R20 to R23 apply however the stage changes: by dragging, in the form or wh
 - **R37.** A line chart of revenue won, and a bar chart of deals won, for each of the last 12 months including this one. Months with none show zero.
 - **R38.** A visual of the open pipeline by stage, with each stage's value and expected revenue.
 - **R39.** A sales funnel from New to Won, showing the total value of the deals that reached each stage. It covers open deals and those closed in the last 12 months.
-- **R40.** Follow-ups: every open one, overdue first, then by date. Each shows its description, the contact or deal, its date, and whether it's overdue, due today or upcoming. It can be marked done there. A long list scrolls, and none are left out.
+- **R40.** Follow-ups: every open one, overdue first, then by date. Each shows its description, the contact or deal, its date, and whether it's overdue, due today or upcoming. It can be marked done there. A long list scrolls, and none are left out. A link beside the page's title, such as "3 overdue, 2 due today", jumps to the list. It leaves out a count of zero, and isn't shown when both are zero.
 - **R41.** Recent activity: the latest 10 activities and stage changes, each linking to its contact or deal.
 - **R42.** Figures are up to date each time the dashboard opens.
 
@@ -223,11 +223,18 @@ JSON under `/api`. FastAPI publishes the full description at `/docs` on port 800
 
 Light mode, designed for 1440 pixels wide and usable from 1280.
 
+**The chosen mockup is B, Color:** `docs/mockups/mockup-b-color.html`, with screenshots of its dashboard and pipeline beside it. Chosen on 2026-12-30 over A (calm and spacious) and C (compact, with follow-ups first).
+
+- What it does best: it's the most striking of the three, and the blocks sized by value show at once where the money is in the pipeline.
+- What it gives up: the follow-ups list sits below the first screen, so a link beside the title shows what's overdue or due today. There's also a lot of color for a screen used every day.
+
+The app should match the mockup. Where the mockup and the requirements above differ, the requirements win.
+
 **Fonts**
 
 - Instrument Sans for headings and text.
 - JetBrains Mono for money, percentages, dates in tables and headline figures, so digits line up.
-- Instrument Serif only for an accent, such as the dashboard's greeting.
+- Instrument Serif only for an accent. The dashboard and pipeline don't use it.
 
 **Colors**
 
@@ -248,14 +255,18 @@ Light mode, designed for 1440 pixels wide and usable from 1280.
 
 **Layout**
 
-- A white sidebar on the left with the name at the top. Each page has a title, with its main action at the top right.
+- A white sidebar on the left with the name at the top. The current section is a Midnight block with white text. Each page has a large, bold title, with its main action at the top right.
+- Solid brand color is kept for the pipeline's stages, the charts, buttons and labels. Everything else is a white panel or the page background.
 - Panels are white and rounded with no outline, set apart by the background and a soft shadow. No borders on one edge of a panel, no line across the top of the page, and no gradient fills.
-- **Dashboard:** the headline figures across the top. Then revenue won, wide, beside deals won. Then the pipeline beside the funnel. Then follow-ups beside recent activity. Follow-ups have to be easy to spot, since they're what the salesperson acts on.
+- **Dashboard**, from top to bottom:
+  1. The title, with the follow-ups link beside it as a Raspberry and a Marigold label, so overdue work shows on the first screen. Then the four headline figures in large type, straight on the page background.
+  2. The open pipeline as four solid blocks, one per stage, as wide as their share of the value. Each shows its name, number of deals, value and expected revenue, and opens the pipeline. A block never gets too narrow for its text, however small its share.
+  3. Revenue won, wide, as a Midnight line over solid Sea Green, beside the funnel as five columns in their stage colors.
+  4. Follow-ups, recent activity and deals won, side by side. The follow-ups heading gives the number open and overdue, and a partly visible last row shows that the list scrolls.
 - **Record pages:** details and linked records on the left, the timeline with its "Log activity" form on the right.
-- **Pipeline:** the six columns fill the width, and each scrolls by itself. Late cards have a Raspberry "Late" label.
+- **Pipeline:** the six columns fill the width, and each scrolls by itself. A column is a light tint of its stage's color, under a solid block with its name, number of deals, total, expected revenue and Add button. Cards are white and lead with the deal's value. Late cards have a Raspberry "Late" label.
+- Negotiation's blocks use the darker Cerulean, because they carry small white text.
 - Motion is short and useful: a card lifting, a panel sliding in, charts drawing once. It's turned off for people who ask their computer to reduce motion.
-
-The three mockups will settle the final composition. This section sets what they have in common.
 
 **Wording**
 

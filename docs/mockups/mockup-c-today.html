@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Accountable mockup C</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif&family=JetBrains+Mono:wght@400..700&display=swap">
+<!-- Mockup C, Today: compact, with follow-ups first. Add #pipeline to the address for the board. -->
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { font: 13px/1.4 'Instrument Sans', sans-serif; color: #073B4C; background: #F0F4F5; display: grid; grid-template-columns: 172px minmax(0, 1fr); min-height: 100vh }
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: -.02em } h2 { font-size: 14px; font-weight: 600 }
+  .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; letter-spacing: -.03em }
+  .quiet { color: #4A6B78 } .icon { flex: none }
+  aside { background: #fff; padding: 20px 10px } .side { position: sticky; top: 20px }
+  .brand { font-size: 17px; font-weight: 700; letter-spacing: -.03em; padding: 0 10px 20px }
+  .nav { display: flex; gap: 9px; align-items: center; padding: 7px 10px; border-radius: 7px; color: #4A6B78; text-decoration: none; font-weight: 500 } a.nav:hover { background: #F0F4F5 } .nav[aria-current] { background: #E3E9EC; color: #073B4C; font-weight: 600 }
+  a:focus-visible, button:focus-visible { outline: 3px solid #118AB2; outline-offset: 2px }
+  main { padding: 18px 20px 20px; min-width: 0 }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px }
+  .add { font: 600 13px 'Instrument Sans'; color: #073B4C; background: #06D6A0; border: 0; border-radius: 8px; padding: 8px 14px 8px 10px; display: flex; gap: 5px; align-items: center; cursor: pointer; white-space: nowrap }
+  .panel { background: #fff; border-radius: 12px; padding: 16px; min-width: 0; box-shadow: 0 1px 4px #073b4c0d } .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px }
+  .grid { display: grid; grid-template-columns: 404px minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr 1fr auto; gap: 12px; align-items: stretch }
+  .today { grid-row: span 3; padding: 22px 20px; display: flex; flex-direction: column } .today h2.big { font: 400 34px/1.08 'Instrument Serif', serif; margin-bottom: 14px }
+  .group { display: flex; justify-content: space-between; font-weight: 600; padding: 14px 0 6px } .group .tag { font-size: 12px; border-radius: 6px; padding: 2px 8px; font-weight: 600; background: #E3E9EC } .group .overdue, .late { background: #C43A5B; color: #fff } .group .due { background: #FFC145 }
+  .task { display: grid; grid-template-columns: 20px 1fr auto; gap: 11px; align-items: center; background: #F0F4F5; border-radius: 9px; padding: 10px 12px; margin-bottom: 5px } .task p { font-weight: 600; font-size: 14px } .task small { font-size: 12px }
+  .tick { width: 20px; height: 20px; border-radius: 6px; border: 2px solid #4A6B78; background: #fff; padding: 0; cursor: pointer }
+  .figures { grid-column: span 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px } .figures b { display: block; font-size: 23px; font-weight: 600; letter-spacing: -.05em; line-height: 1.35 } .figures small { font-size: 12px }
+  .bar { display: flex; gap: 2px; height: 28px; margin: 6px 0 16px } .bar i { border-radius: 4px } table { width: 100%; border-collapse: collapse } td, th { padding: 9px 0; text-align: right; font-weight: 500 } th { font-size: 12px } td:first-child, th:first-child { text-align: left } .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px }
+  .step { display: grid; grid-template-columns: 80px 1fr 62px; align-items: center; gap: 8px; height: 52px } .step i { height: 24px; border-radius: 0 4px 4px 0 } .step .num { text-align: right }
+  .recent { grid-column: 1 / -1 } .acts { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(5, auto); column-gap: 32px } .act { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; padding: 6px 0; align-items: center } .act b { font-weight: 600 } .act small { font-size: 12px }
+  .board-page { height: 100vh; display: flex; flex-direction: column } .summary { display: grid; grid-template-columns: auto auto 1fr; gap: 32px; align-items: center; margin-bottom: 12px } .summary b { display: block; font-size: 21px; font-weight: 600; letter-spacing: -.04em; line-height: 1.3 } .summary .bar { margin: 0 } .summary .bar i { font: 600 12px/28px 'Instrument Sans'; padding-left: 8px; overflow: hidden; white-space: nowrap }
+  .board { background: #fff; border-radius: 12px; padding: 14px 10px 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; flex: 1; min-height: 0; box-shadow: 0 1px 4px #073b4c0d }
+  .col { display: flex; flex-direction: column; min-height: 0 } .top { padding: 0 4px 10px } .top h2 { display: flex; align-items: center } .top h2 .num { font-weight: 500; margin-left: 7px } .plus { margin-left: auto; border: 0; background: #F0F4F5; color: #073B4C; border-radius: 6px; width: 24px; height: 24px; display: grid; place-items: center; cursor: pointer } .top div { display: flex; justify-content: space-between; font-size: 12px }
+  .cards { flex: 1; overflow-y: auto; background: #F0F4F5; border-radius: 9px 9px 0 0; padding: 6px; scrollbar-width: none } .card { background: #fff; border-radius: 7px; padding: 9px 10px; margin-bottom: 5px; cursor: grab; box-shadow: 0 1px 2px #073b4c14 } .card:hover { box-shadow: 0 5px 14px #073b4c2e }
+  .card h3 { font-size: 13px; font-weight: 600; line-height: 1.3 } .card p { font-size: 12px } .low { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11.5px } .low .num { font-size: 13px; font-weight: 600 } .prob { display: flex; gap: 5px; align-items: center } .late { font-size: 11px; font-weight: 600; border-radius: 5px; padding: 1px 6px }
+</style>
+</head>
+<body>
+<aside><div class="side"><div class="brand">Accountable</div><nav id="nav"></nav></div></aside>
+<main id="main"></main>
+<script src="shared.js"></script>
+<script>
+const add = `<button class="add">${icon('plus', 16)}Add deal</button>`
+const figure = (label, value, note) => `<div class="panel"><span class="quiet">${label}</span><b class="num">${value}</b><small class="quiet">${note}</small></div>`
+const group = (state, title, cls) => { const list = FOLLOW_UPS.filter(f => f.state === state); return `<div class="group"><span>${title}</span><span class="tag ${cls}">${list.length}</span></div>${list.map(f => `<div class="task"><button class="tick" aria-label="Mark done: ${f.text}" title="Mark done"></button><div><p>${f.text}</p><small class="quiet">${f.on}</small></div><span class="num quiet">${day(f.date)}</span></div>`).join('')}` }
+const segments = names => `<div class="bar" role="img" aria-label="Open pipeline by stage">${OPEN.map(s => `<i style="flex:${totals(dealsIn(s.id)).value};background:${names ? solid(s) : s.color};color:${s.ink};font-style:normal">${names ? s.name : ''}</i>`).join('')}</div>`
+const ring = d => { const c = 2 * Math.PI * 6, s = stageOf(d.stage); return `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="${s.tint}" stroke-width="3"/><circle cx="8" cy="8" r="6" fill="none" stroke="${s.color}" stroke-width="3" stroke-dasharray="${c * d.prob / 100} ${c}" transform="rotate(-90 8 8)"/></svg>` }
+
+const dashboard = () => `
+<header><h1>Dashboard</h1>${add}</header>
+<div class="grid">
+  <section class="panel today" aria-label="Follow-ups"><h2 class="big">Two follow-ups are due today, and three are overdue</h2>
+    ${group('overdue', 'Overdue', 'overdue')}${group('today', 'Due today', 'due')}${group('upcoming', 'Upcoming', '')}</section>
+  <div class="figures">
+    ${figure('Revenue won this month', money(THIS_MONTH.revenue), `${money(LAST_MONTH.revenue)} last month`)}
+    ${figure('Deals won this month', THIS_MONTH.count, `${LAST_MONTH.count} last month`)}
+    ${figure('Open pipeline', money(openTotals.value), plural(openTotals.count, 'open deal'))}
+    ${figure('Expected revenue', money(openTotals.expected), 'Value times probability')}
+  </div>
+  <section class="panel"><div class="head"><h2>Revenue won</h2><span class="quiet">Last 12 months</span></div><div id="line"></div></section>
+  <section class="panel"><div class="head"><h2>Deals won</h2><span class="quiet">Last 12 months</span></div><div id="bars"></div></section>
+  <section class="panel"><div class="head"><h2>Open pipeline by stage</h2></div>${segments()}
+    <table><tr class="quiet"><th>Stage</th><th>Value</th><th>Expected</th></tr>${OPEN.map(s => { const t = totals(dealsIn(s.id)); return `<tr><td><span class="dot" style="background:${s.color}"></span>${s.name}</td><td class="num">${money(t.value)}</td><td class="num">${money(t.expected)}</td></tr>` }).join('')}</table></section>
+  <section class="panel"><div class="head"><h2>Sales funnel</h2><span class="quiet">Value that reached each stage</span></div>
+    ${FUNNEL.map(s => `<div class="step"><span>${s.name}</span><i style="width:${s.value / FUNNEL[0].value * 100}%;background:${s.color}"></i><span class="num">${short(s.value)}</span></div>`).join('')}</section>
+  <section class="panel recent"><div class="head"><h2>Recent activity</h2></div><div class="acts">${RECENT.map(a => `<div class="act"><span class="quiet">${icon(a.type, 17)}</span><span><b>${a.on}</b> <span class="quiet">${a.text}</span></span><small class="quiet">${a.when}</small></div>`).join('')}</div></section>
+</div>`
+
+const pipeline = () => `
+<header><h1>Pipeline</h1>${add}</header>
+<section class="panel summary"><div><span class="quiet">Open pipeline</span><b class="num">${money(openTotals.value)}</b></div><div><span class="quiet">Expected revenue</span><b class="num">${money(openTotals.expected)}</b></div>${segments(true)}</section>
+<div class="board">${STAGES.map(s => { const list = dealsIn(s.id), t = totals(list); return `<section class="col"><div class="top"><h2><span class="dot" style="background:${s.color}"></span><span>${stageName(s)}</span><span class="num quiet">${t.count}</span><button class="plus" aria-label="Add deal to ${s.name}" title="Add deal">${icon('plus', 15)}</button></h2><div style="margin-top:7px"><span class="quiet">Total</span><span class="num">${money(t.value)}</span></div><div><span class="quiet">Expected</span><span class="num">${money(t.expected)}</span></div></div>
+  <div class="cards">${list.map(d => `<article class="card"><h3>${d.name}</h3><p class="quiet">${d.org}</p><div class="low"><span class="num">${money(d.value)}</span><span class="prob">${ring(d)}${d.prob}%</span></div><div class="low quiet" style="margin-top:3px"><span>${day(d.close)}</span>${d.late ? '<span class="late">Late</span>' : ''}</div></article>`).join('')}</div></section>` }).join('')}</div>`
+
+start(view => {
+  document.getElementById('nav').innerHTML = nav(view)
+  const main = document.getElementById('main')
+  main.className = view === 'pipeline' ? 'board-page' : ''
+  main.innerHTML = view === 'pipeline' ? pipeline() : dashboard()
+  if (view === 'dashboard') { lineChart(document.getElementById('line'), { height: 282, width: 2 }); barChart(document.getElementById('bars'), { height: 282, thickness: 16 }) }
+})
+</script>
+</body>
+</html>
