@@ -35,3 +35,11 @@ The code is checked by:
 3. gitleaks for secrets anywhere in the repo, apart from the git-ignored `.env`
 
 A function's cyclomatic complexity can be 15 at most.
+
+Hooks run these by themselves:
+
+- Before each commit, lefthook formats the staged files, then runs lint, types and gitleaks. `npm install` sets it up, from `lefthook.yml`
+- When Claude Code finishes a turn, it runs `npm run check:quick`, and is sent back once to fix what fails
+- Claude Code can't edit `.env`
+
+The Claude Code hooks are set up in `.claude/settings.json`, with their scripts in `scripts/hooks/`.

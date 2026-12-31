@@ -21,4 +21,6 @@ Only read the folder in `docs/changes/` for the change you're working on, which 
 - `npm run check:quick` leaves out the end-to-end tests. Use it while you work
 - `npm run format` fixes the formatting
 
+Each commit formats the staged files, then runs lint, types and gitleaks (`lefthook.yml`). Don't skip it with `--no-verify`. Never edit `.env`: tell the user what to change instead.
+
 Update `docs/STATUS.md` when you finish a piece of work
