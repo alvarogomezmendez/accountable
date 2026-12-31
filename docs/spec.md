@@ -315,7 +315,7 @@ Plain business English with short labels and no exclamation marks: "Add deal", "
 
 ## How it's checked
 
-`npm test` runs all of these. The tests use databases of their own, never the one in `data/`.
+`npm test` runs all of these, and `npm run check` runs them along with the code checks in `docs/TECH_STACK.md`. The tests use databases of their own, never the one in `data/`.
 
 | Area | Requirements | Tests |
 |---|---|---|

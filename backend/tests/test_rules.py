@@ -3,9 +3,9 @@ import time
 from datetime import UTC, date, datetime
 
 import pytest
-from conftest import day
 
 from app import clock, rules
+from conftest import day
 
 USUAL = {"new": 10, "qualified": 25, "proposal": 50, "negotiation": 75, "won": 100, "lost": 0}
 
@@ -82,7 +82,9 @@ def test_a_past_close_date_can_be_typed_instead(api, stage):
 @pytest.mark.parametrize("stage", ["won", "lost"])
 def test_a_closed_deal_needs_a_date_that_isnt_in_the_future(api, stage):
     future = "A won or lost deal can't have a close date in the future."
-    assert api.post("/deals", 422, name="A", value=1, stage=stage, close_date=day(1))["fields"] == {"close_date": future}
+    assert api.post("/deals", 422, name="A", value=1, stage=stage, close_date=day(1))["fields"] == {
+        "close_date": future
+    }
     deal = api.deal()
     path = f"/deals/{deal['id']}"
     assert api.patch(path, 422, stage=stage, close_date=day(1))["fields"] == {"close_date": future}

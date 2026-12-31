@@ -34,7 +34,7 @@ const features = tableFeatures({
 
 type Features = typeof features
 export type Record = { id: number; name: string }
-export type Columns<Data extends Record> = ColumnDef<Features, Data, any>[]
+export type Columns<Data extends Record> = ColumnDef<Features, Data, unknown>[]
 
 export const columnsFor = <Data extends Record>() => createColumnHelper<Features, Data>()
 
@@ -61,7 +61,17 @@ type Props<Data extends Record> = Actions<Data> & {
   empty: ReactNode
 }
 
-export function DataTable<Data extends Record>({ label, data, columns, sortedBy, searchHint, beside, empty, onEdit, onDelete }: Props<Data>) {
+export function DataTable<Data extends Record>({
+  label,
+  data,
+  columns,
+  sortedBy,
+  searchHint,
+  beside,
+  empty,
+  onEdit,
+  onDelete,
+}: Props<Data>) {
   const [search, setSearch] = useState('')
   const [sorting, setSorting] = useState<SortingState>([{ id: sortedBy, desc: false }])
   const table = useTable({
@@ -99,7 +109,9 @@ export function DataTable<Data extends Record>({ label, data, columns, sortedBy,
         </label>
         {beside}
         <p role="status" className="ml-auto text-quiet">
-          {rows.length === data.length ? plural(data.length, label.toLowerCase().replace(/s$/, '')) : `${rows.length} of ${data.length}`}
+          {rows.length === data.length
+            ? plural(data.length, label.toLowerCase().replace(/s$/, ''))
+            : `${rows.length} of ${data.length}`}
         </p>
       </div>
       {data.length === 0 ? (
@@ -132,7 +144,11 @@ export function DataTable<Data extends Record>({ label, data, columns, sortedBy,
                           className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[13px] whitespace-nowrap hover:text-ink ${right ? 'flex-row-reverse' : ''} ${direction ? 'font-semibold text-ink' : ''}`}
                         >
                           <table.FlexRender header={header} />
-                          <Icon name={direction === 'desc' ? 'down' : 'up'} size={15} className={direction ? '' : 'invisible'} />
+                          <Icon
+                            name={direction === 'desc' ? 'down' : 'up'}
+                            size={15}
+                            className={direction ? '' : 'invisible'}
+                          />
                         </button>
                       </th>
                     )
@@ -169,7 +185,11 @@ const Cells = memo(
           const value = cell.getValue()
           return (
             // The whole text shows on hover, in case it's cut off.
-            <td key={cell.id} title={typeof value === 'string' ? value : undefined} className={`h-12 truncate border-t border-line px-2 group-hover:bg-page ${meta?.right ? 'text-right' : ''}`}>
+            <td
+              key={cell.id}
+              title={typeof value === 'string' ? value : undefined}
+              className={`h-12 truncate border-t border-line px-2 group-hover:bg-page ${meta?.right ? 'text-right' : ''}`}
+            >
               {typeof draw === 'function' ? draw(cell.getContext()) : cell.getValue<ReactNode>()}
             </td>
           )

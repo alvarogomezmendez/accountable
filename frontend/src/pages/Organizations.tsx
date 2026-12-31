@@ -23,7 +23,12 @@ const columns = column.columns([
       </Link>
     ),
   }),
-  column.accessor(row => row.industry ?? undefined, { id: 'industry', header: 'Industry', sortFn: byText, meta: { search: true, width: '18%' } }),
+  column.accessor(row => row.industry ?? undefined, {
+    id: 'industry',
+    header: 'Industry',
+    sortFn: byText,
+    meta: { search: true, width: '18%' },
+  }),
   column.accessor(row => (row.website ? shortAddress(row.website) : undefined), {
     id: 'website',
     header: 'Website',
@@ -36,9 +41,24 @@ const columns = column.columns([
         </a>
       ),
   }),
-  column.accessor('contact_count', { header: 'Contacts', sortFn: byNumber, meta: { right: true, width: '92px' }, cell: cell => <span className="num">{cell.getValue()}</span> }),
-  column.accessor('open_deal_count', { header: 'Open deals', sortFn: byNumber, meta: { right: true, width: '104px' }, cell: cell => <span className="num">{cell.getValue()}</span> }),
-  column.accessor('open_value', { header: 'Open value', sortFn: byNumber, meta: { right: true, width: '106px' }, cell: cell => <span className="num">{money(cell.getValue())}</span> }),
+  column.accessor('contact_count', {
+    header: 'Contacts',
+    sortFn: byNumber,
+    meta: { right: true, width: '92px' },
+    cell: cell => <span className="num">{cell.getValue()}</span>,
+  }),
+  column.accessor('open_deal_count', {
+    header: 'Open deals',
+    sortFn: byNumber,
+    meta: { right: true, width: '104px' },
+    cell: cell => <span className="num">{cell.getValue()}</span>,
+  }),
+  column.accessor('open_value', {
+    header: 'Open value',
+    sortFn: byNumber,
+    meta: { right: true, width: '106px' },
+    cell: cell => <span className="num">{money(cell.getValue())}</span>,
+  }),
 ])
 
 export function Organizations() {
@@ -70,7 +90,9 @@ export function Organizations() {
           />
         )}
       </Loaded>
-      {editing && <OrganizationPanel id={editing === 'new' ? undefined : editing} onClose={() => setEditing(undefined)} />}
+      {editing && (
+        <OrganizationPanel id={editing === 'new' ? undefined : editing} onClose={() => setEditing(undefined)} />
+      )}
       {deleting && <DeleteDialog section="organizations" record={deleting} onClose={() => setDeleting(undefined)} />}
     </Page>
   )

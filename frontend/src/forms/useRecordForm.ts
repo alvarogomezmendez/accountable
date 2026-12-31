@@ -5,7 +5,9 @@ import { useSave } from '../queries'
 
 /** The fields whose value differs from what the form opened with. */
 export function changedFields<Values extends FieldValues>(before: Values, after: Values): Partial<Values> {
-  return Object.fromEntries(Object.entries(after).filter(([field, value]) => value !== before[field])) as Partial<Values>
+  return Object.fromEntries(
+    Object.entries(after).filter(([field, value]) => value !== before[field]),
+  ) as Partial<Values>
 }
 
 /**

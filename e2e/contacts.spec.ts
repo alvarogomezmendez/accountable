@@ -67,15 +67,24 @@ test('their page opens their organization and deals, and deleting them keeps bot
   await page.getByRole('link', { name: 'Tidewater Logistics' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Tidewater Logistics' })).toBeVisible()
   await page.goBack()
-  await page.getByRole('region', { name: 'Deals' }).getByRole('link', { name: /Driver handbook/ }).click()
+  await page
+    .getByRole('region', { name: 'Deals' })
+    .getByRole('link', { name: /Driver handbook/ })
+    .click()
   await expect(page.getByRole('heading', { level: 1, name: 'Driver handbook' })).toBeVisible()
   await page.goBack()
 
-  const { deals, activity_count, open_follow_up_count } = await (await api.get(new URL(page.url()).pathname.replace('/contacts', '/api/contacts'))).json()
+  const { deals, activity_count, open_follow_up_count } = await (
+    await api.get(new URL(page.url()).pathname.replace('/contacts', '/api/contacts'))
+  ).json()
   expect([deals.length, open_follow_up_count]).toEqual([3, 0])
   await page.getByRole('button', { name: 'Delete', exact: true }).click()
   const activities = activity_count === 1 ? 'activity will be' : 'activities will all be'
-  await confirmDelete(page, 'Marcus Bell', `Their 3 deals will be kept, without a main contact. Their own ${activity_count} ${activities} deleted.`)
+  await confirmDelete(
+    page,
+    'Marcus Bell',
+    `Their 3 deals will be kept, without a main contact. Their own ${activity_count} ${activities} deleted.`,
+  )
   await expect(page).toHaveURL('/contacts')
   await expect(row(page, 'Ines Duarte')).toBeVisible()
   await expect(row(page, 'Marcus Bell')).toHaveCount(0)

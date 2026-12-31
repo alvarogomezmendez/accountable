@@ -1,7 +1,7 @@
 import pytest
-from conftest import day
 
 from app.db import activities, contacts, deals
+from conftest import day
 
 
 @pytest.fixture

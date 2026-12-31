@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env, which is where secrets belong"
+paths = ['''^\.env$''']

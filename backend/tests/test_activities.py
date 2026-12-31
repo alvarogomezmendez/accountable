@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 import pytest
+
 from conftest import NOW, day
 
 
@@ -33,7 +34,9 @@ def test_timelines_run_newest_first_by_when_things_happened(records):
 
 
 def test_times_keep_their_moment_whatever_zone_theyre_sent_in(records):
-    added = records.post("/activities", type="note", description="A", deal_id=1, occurred_at="2026-06-16T22:30:00-07:00")
+    added = records.post(
+        "/activities", type="note", description="A", deal_id=1, occurred_at="2026-06-16T22:30:00-07:00"
+    )
     assert added["occurred_at"] == "2026-06-17T05:30:00Z"
 
 
@@ -64,7 +67,7 @@ def test_every_stage_change_adds_one_entry(records):
 def test_nothing_can_have_happened_in_the_future(records):
     message = "This can't be in the future. Use a follow-up date for something still to do."
     later = (NOW + timedelta(minutes=1)).isoformat()
-    body = dict(type="note", description="A", contact_id=1)
+    body = {"type": "note", "description": "A", "contact_id": 1}
     assert records.post("/activities", 422, **body, occurred_at=later)["fields"] == {"occurred_at": message}
     records.post("/activities", **body)
     assert records.patch("/activities/1", 422, occurred_at=later)["fields"] == {"occurred_at": message}
@@ -72,8 +75,10 @@ def test_nothing_can_have_happened_in_the_future(records):
 
 
 def test_an_activity_needs_a_description_and_one_record(records):
-    body = dict(type="note", contact_id=1)
-    assert records.post("/activities", 422, **body, description=" ")["fields"] == {"description": "Enter a description."}
+    body = {"type": "note", "contact_id": 1}
+    assert records.post("/activities", 422, **body, description=" ")["fields"] == {
+        "description": "Enter a description."
+    }
     one = "Log an activity on one contact or one deal."
     assert records.post("/activities", 422, type="note", description="A")["message"] == one
     assert records.post("/activities", 422, type="note", description="A", contact_id=1, deal_id=1)["message"] == one
@@ -83,14 +88,16 @@ def test_an_activity_needs_a_description_and_one_record(records):
 
 def test_an_activity_can_be_edited(records):
     records.post("/activities", type="note", description="A", contact_id=1, follow_up_date=day(3))
-    edited = records.patch("/activities/1", type="call", description="B", occurred_at=ago(days=1), follow_up_date=day(5))
+    edited = records.patch(
+        "/activities/1", type="call", description="B", occurred_at=ago(days=1), follow_up_date=day(5)
+    )
     assert (edited["type"], edited["description"], edited["follow_up_date"]) == ("call", "B", day(5))
     assert edited["contact"] == {"id": 1, "name": "Ana"}
 
 
 def test_a_follow_up_can_be_done_and_reopened(records):
     records.post("/activities", type="call", description="Ring back", contact_id=1, follow_up_date=day(-1))
-    waiting = lambda: [entry["id"] for entry in records.get("/dashboard")["follow_ups"]]  # noqa: E731
+    waiting = lambda: [entry["id"] for entry in records.get("/dashboard")["follow_ups"]]
     assert waiting() == [1]
     assert records.patch("/activities/1", done=True)["done"] is True
     assert waiting() == []

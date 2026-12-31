@@ -14,7 +14,14 @@ def board(api):
 
 @pytest.mark.parametrize(
     ("card", "before", "result"),
-    [("C", "A", "CABD"), ("D", "B", "ADBC"), ("A", "D", "BCAD"), ("A", None, "BCDA"), ("B", "C", "ABCD"), ("D", None, "ABCD")],
+    [
+        ("C", "A", "CABD"),
+        ("D", "B", "ADBC"),
+        ("A", "D", "BCAD"),
+        ("A", None, "BCDA"),
+        ("B", "C", "ABCD"),
+        ("D", None, "ABCD"),
+    ],
 )
 def test_moving_up_and_down_a_column(api, board, card, before, result):
     api.move(board[card], "new", before and board[before])

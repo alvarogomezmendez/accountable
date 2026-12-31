@@ -2,7 +2,10 @@ import { existsSync } from 'node:fs'
 import { expect, test } from './fixtures'
 import { panel } from './steps'
 
-test('clear empties every screen, it stays empty after a restart, and seed brings the sample data back', async ({ page, app }) => {
+test('clear empties every screen, it stays empty after a restart, and seed brings the sample data back', async ({
+  page,
+  app,
+}) => {
   const backupIn = (printed: string) => /backup of your data: (.+\.db)/.exec(printed)![1]!.trim()
   const first = backupIn(app.command('clear'))
   expect(existsSync(first)).toBe(true)
@@ -15,16 +18,26 @@ test('clear empties every screen, it stays empty after a restart, and seed bring
   await expect(page.getByText('Nothing to follow up')).toBeVisible()
   await expect(page.getByText('No activity yet')).toBeVisible()
   await expect(page.getByRole('link', { name: /overdue|due today/ })).toHaveCount(0)
-  const widths = await page.getByRole('region', { name: 'Open pipeline by stage' }).getByRole('link').evaluateAll(blocks => blocks.map(block => Math.round(block.getBoundingClientRect().width)))
+  const widths = await page
+    .getByRole('region', { name: 'Open pipeline by stage' })
+    .getByRole('link')
+    .evaluateAll(blocks => blocks.map(block => Math.round(block.getBoundingClientRect().width)))
   expect(widths).toHaveLength(4)
   expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1)
 
   // Every month shows its zero in the bar chart.
-  await expect(page.getByRole('region', { name: 'Deals won', exact: true }).locator('svg').getByText('0', { exact: true })).toHaveCount(12)
+  await expect(
+    page.getByRole('region', { name: 'Deals won', exact: true }).locator('svg').getByText('0', { exact: true }),
+  ).toHaveCount(12)
 
   await page.goto('about:blank')
   await app.restart()
-  for (const [path, text] of [['/organizations', 'No organizations yet'], ['/contacts', 'No contacts yet'], ['/deals', 'No deals yet'], ['/pipeline', 'No deals yet']] as const) {
+  for (const [path, text] of [
+    ['/organizations', 'No organizations yet'],
+    ['/contacts', 'No contacts yet'],
+    ['/deals', 'No deals yet'],
+    ['/pipeline', 'No deals yet'],
+  ] as const) {
     await page.goto(path)
     await expect(page.getByText(text)).toBeVisible()
   }

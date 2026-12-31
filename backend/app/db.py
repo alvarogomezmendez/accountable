@@ -2,11 +2,12 @@
 
 import os
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from functools import cache
 from pathlib import Path
+from typing import Final
 
 from sqlalchemy import (
     Boolean,
@@ -25,6 +26,7 @@ from sqlalchemy import (
     Text,
     TypeDecorator,
     create_engine,
+    insert,
     inspect,
 )
 
@@ -32,7 +34,7 @@ from app import clock
 
 ROOT = Path(__file__).resolve().parents[2]
 
-OPEN_STAGES = ("new", "qualified", "proposal", "negotiation")
+OPEN_STAGES: Final = ("new", "qualified", "proposal", "negotiation")
 STAGES = (*OPEN_STAGES, "won", "lost")
 STATUSES = ("lead", "qualified", "customer")
 LOGGED_TYPES = ("note", "call", "email")
@@ -150,16 +152,23 @@ _writing = threading.Lock()
 
 
 @contextmanager
-def read() -> Iterator[Connection]:
+def read() -> Generator[Connection]:
     with engine().connect() as connection:
         yield connection
 
 
 @contextmanager
-def write() -> Iterator[Connection]:
+def write() -> Generator[Connection]:
     """One transaction: everything inside is saved together, or nothing is."""
     with _writing, engine().begin() as connection:
         yield connection
+
+
+def add(connection: Connection, table: Table, values: dict) -> int:
+    """Adds one row and returns its id."""
+    key = connection.execute(insert(table).values(values)).inserted_primary_key
+    assert key is not None
+    return key[0]
 
 
 def exists() -> bool:

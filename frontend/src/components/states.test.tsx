@@ -74,8 +74,11 @@ test('an unknown record has a link back to its section', () => {
 })
 
 test('the follow-ups link leaves out zeros', () => {
-  const some = (...states: FollowUp['state'][]) => render(<FollowUpsLink followUps={states.map(state => ({ state }))} />).container
-  expect(within(some('overdue', 'today', 'overdue', 'upcoming')).getByRole('link', { name: '2 overdue, 1 due today' })).toHaveTextContent('2 overdue1 due today')
+  const some = (...states: FollowUp['state'][]) =>
+    render(<FollowUpsLink followUps={states.map(state => ({ state }))} />).container
+  expect(
+    within(some('overdue', 'today', 'overdue', 'upcoming')).getByRole('link', { name: '2 overdue, 1 due today' }),
+  ).toHaveTextContent('2 overdue1 due today')
   expect(within(some('overdue')).getByRole('link', { name: '1 overdue' })).toHaveTextContent(/^1 overdue$/)
   expect(within(some('today')).getByRole('link', { name: '1 due today' })).toHaveTextContent(/^1 due today$/)
   expect(some('upcoming')).toBeEmptyDOMElement()
@@ -84,14 +87,24 @@ test('the follow-ups link leaves out zeros', () => {
 
 test('warnings before deleting use the actual numbers', () => {
   const some = (count: number) => Array(count).fill({})
-  expect(organizationWarning({ contacts: some(3), deals: some(2) })).toEqual(['Its 3 contacts and 2 deals will be kept, without an organization.'])
-  expect(organizationWarning({ contacts: [], deals: some(1) })).toEqual(['Its 1 deal will be kept, without an organization.'])
+  expect(organizationWarning({ contacts: some(3), deals: some(2) })).toEqual([
+    'Its 3 contacts and 2 deals will be kept, without an organization.',
+  ])
+  expect(organizationWarning({ contacts: [], deals: some(1) })).toEqual([
+    'Its 1 deal will be kept, without an organization.',
+  ])
   expect(organizationWarning({ contacts: [], deals: [] })).toEqual(['No contacts or deals are linked to it.'])
   expect(contactWarning({ deals: some(1), activity_count: 4, open_follow_up_count: 1 })).toEqual([
     'Their 1 deal will be kept, without a main contact.',
     'Their own 4 activities, including 1 open follow-up, will all be deleted.',
   ])
-  const deal = { value: 12500, activity_count: 1, open_follow_up_count: 0, organization: { id: 1, name: 'A' }, contact: null }
+  const deal = {
+    value: 12500,
+    activity_count: 1,
+    open_follow_up_count: 0,
+    organization: { id: 1, name: 'A' },
+    contact: null,
+  }
   expect(dealWarning({ ...deal, stage: 'won' })).toEqual([
     'This deal is won, so its $12,500 will leave the revenue on the dashboard.',
     'Its organization will be kept.',

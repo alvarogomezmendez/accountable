@@ -14,7 +14,11 @@ const KIND = { organizations: 'organization', contacts: 'contact', deals: 'deal'
 export function RecordRoute({ section, Page }: { section: Section; Page: (props: { id: number }) => ReactNode }) {
   const { id = '' } = useParams()
   // The key gives each record a fresh page, so nothing half typed moves to another record.
-  return /^[1-9]\d{0,14}$/.test(id) ? <Page key={id} id={Number(id)} /> : <NotFound section={section} what={KIND[section]} />
+  return /^[1-9]\d{0,14}$/.test(id) ? (
+    <Page key={id} id={Number(id)} />
+  ) : (
+    <NotFound section={section} what={KIND[section]} />
+  )
 }
 
 /** One record's page: its name, labels and actions, then whatever it shows. */
@@ -37,7 +41,10 @@ export function RecordPage<Data extends { name: string }>({
   if (isMissing(query)) return <NotFound section={section} what={KIND[section]} />
   return (
     <main className="min-w-0 px-7 pt-[30px] pb-9">
-      <Link to={`/${section}`} className="-ml-1 inline-flex items-center gap-1 rounded-md pr-2 font-medium text-quiet hover:text-ink">
+      <Link
+        to={`/${section}`}
+        className="-ml-1 inline-flex items-center gap-1 rounded-md pr-2 font-medium text-quiet hover:text-ink"
+      >
         <Icon name="back" size={16} />
         {SECTION[section]}
       </Link>
@@ -67,7 +74,21 @@ export function RecordPage<Data extends { name: string }>({
 }
 
 /** A white panel with a heading. */
-export function Panel({ title, note, action, id, className = '', children }: { title: string; note?: ReactNode; action?: ReactNode; id?: string; className?: string; children: ReactNode }) {
+export function Panel({
+  title,
+  note,
+  action,
+  id,
+  className = '',
+  children,
+}: {
+  title: string
+  note?: ReactNode
+  action?: ReactNode
+  id?: string
+  className?: string
+  children: ReactNode
+}) {
   return (
     <section aria-label={title} id={id} className={`min-w-0 rounded-panel bg-white p-[22px] shadow-panel ${className}`}>
       <div className={`mb-4 flex min-h-[28px] justify-between gap-3 ${action ? 'items-center' : 'items-baseline'}`}>
@@ -98,7 +119,9 @@ export function Details({ items }: { items: [label: string, value: ReactNode][] 
       {items.map(([label, value]) => (
         <div key={label} className="contents">
           <dt className="text-quiet">{label}</dt>
-          <dd className="font-medium break-words whitespace-pre-line">{value || <span className="font-normal text-quiet">None</span>}</dd>
+          <dd className="font-medium break-words whitespace-pre-line">
+            {value || <span className="font-normal text-quiet">None</span>}
+          </dd>
         </div>
       ))}
     </dl>

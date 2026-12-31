@@ -13,6 +13,8 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 
 - `npm run dev` starts the backend and the frontend together
 - `npm test` runs all the tests and fails if any test fails
+- `npm run check` runs all the checks below and the tests, and `npm run check:quick` leaves out the end-to-end tests
+- `npm run format` fixes the formatting
 - `npm run seed` resets the database to the sample data
 - `npm run clear` empties the database, to start real work
 
@@ -24,4 +26,12 @@ Testing will cover:
 2. Unit tests for the backend, using pytest
 3. End-to-end tests of the whole app in a browser, in `e2e/`, using Playwright Test (`@playwright/test`) with the installed Google Chrome. They start the app themselves, so `npm test` needs nothing else running.
 
-The tests use a database of their own, so running them never changes your data.
+The tests use a database of their own, so running them never changes your data. Unit tests cover at least 80% of each half.
+
+The code is checked by:
+
+1. Prettier, ESLint and `tsc` for the frontend
+2. ruff and ty for the backend
+3. gitleaks for secrets anywhere in the repo, apart from the git-ignored `.env`
+
+A function's cyclomatic complexity can be 15 at most.

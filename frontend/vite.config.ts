@@ -28,5 +28,11 @@ export default defineConfig({
     setupFiles: ['src/test-setup.ts'],
     // A forgotten test.only would skip the other tests and still pass.
     allowOnly: false,
+    coverage: {
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/api-types/**', 'src/**/*.test.{ts,tsx}', 'src/test-setup.ts', 'src/testing/**'],
+      reporter: ['text'],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 })

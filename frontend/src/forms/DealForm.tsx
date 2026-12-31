@@ -43,29 +43,64 @@ const forBackend = (values: Values): DealNew => ({
 /** What to send for an edit: only the fields that changed. */
 export function dealChanges(before: Values, after: Values): DealEdit {
   const all = forBackend(after)
-  const changes = Object.fromEntries(Object.keys(changedFields(before, after)).map(field => [field, all[field as keyof DealNew]])) as DealEdit
+  const changes = Object.fromEntries(
+    Object.keys(changedFields(before, after)).map(field => [field, all[field as keyof DealNew]]),
+  ) as DealEdit
   // A new stage would replace these, so send what the form shows.
   if (changes.stage) Object.assign(changes, { probability: all.probability, close_date: all.close_date })
   if (!stageOf(after.stage).open) delete changes.probability
   return changes
 }
 
-export function DealForm({ record, start: given, onClose }: { record?: DealPage; start?: DealStart; onClose: () => void }) {
+function blankDeal(given: DealStart = {}): Values {
+  const stage = given.stage ?? 'new'
+  const { open, probability } = stageOf(stage)
+  return {
+    name: '',
+    value: '',
+    stage,
+    contact_id: given.contact_id ?? null,
+    organization_id: given.organization_id ?? null,
+    probability: String(probability),
+    close_date: open ? '' : isoDate(),
+  }
+}
+
+const valuesOf = (record: DealPage): Values => ({
+  name: record.name,
+  value: record.value.toLocaleString('en-US'),
+  stage: record.stage,
+  contact_id: record.contact?.id ?? null,
+  organization_id: record.organization?.id ?? null,
+  probability: String(record.probability),
+  close_date: record.close_date ?? '',
+})
+
+/** What moving to a stage changes. The backend applies the same rules, so the form shows what will be saved. */
+function movedTo(stage: Stage, current: Values, saved?: Values): Pick<Values, 'probability' | 'close_date'> {
+  if (stage === saved?.stage) return { probability: saved.probability, close_date: saved.close_date }
+  const { open, probability } = stageOf(stage)
+  let { close_date } = current
+  if (!open) close_date = isoDate()
+  else if (!stageOf(current.stage).open) close_date = saved && stageOf(saved.stage).open ? saved.close_date : ''
+  return { probability: String(probability), close_date }
+}
+
+export function DealForm({
+  record,
+  start: given,
+  onClose,
+}: {
+  record?: DealPage
+  start?: DealStart
+  onClose: () => void
+}) {
   const organizations = useOrganizations()
   const contacts = useContacts()
-  const firstStage = record?.stage ?? given?.stage ?? 'new'
-  const start: Values = {
-    name: record?.name ?? '',
-    value: record ? record.value.toLocaleString('en-US') : '',
-    stage: firstStage,
-    contact_id: record?.contact?.id ?? given?.contact_id ?? null,
-    organization_id: record?.organization?.id ?? given?.organization_id ?? null,
-    probability: String(record?.probability ?? stageOf(firstStage).probability),
-    close_date: record ? (record.close_date ?? '') : stageOf(firstStage).open ? '' : isoDate(),
-  }
   const { form, submit, saving, problem, messageFor, opened } = useRecordForm({
-    start,
-    save: (values, opened) => (record ? api.deals.edit(record.id, dealChanges(opened, values)) : api.deals.add(forBackend(values))),
+    start: record ? valuesOf(record) : blankDeal(given),
+    save: (values, opened) =>
+      record ? api.deals.edit(record.id, dealChanges(opened, values)) : api.deals.add(forBackend(values)),
     onSaved: () => {
       say(record ? 'Deal saved' : 'Deal added')
       onClose()
@@ -74,20 +109,13 @@ export function DealForm({ record, start: given, onClose }: { record?: DealPage;
   const stage = form.watch('stage')
   const { open } = stageOf(stage)
 
-  // The same rules the backend applies, so the form shows what will be saved.
   const changeStage = (next: Stage) => {
-    const wasOpen = stageOf(form.getValues('stage')).open
-    const { open, probability } = stageOf(next)
+    const { probability, close_date } = movedTo(next, form.getValues(), record && opened)
     form.setValue('stage', next)
+    form.setValue('probability', probability)
+    // Setting the same date again would wipe one that's half typed.
+    if (close_date !== form.getValues('close_date')) form.setValue('close_date', close_date)
     form.clearErrors(['probability', 'close_date'])
-    if (record && next === opened.stage) {
-      form.setValue('probability', opened.probability)
-      form.setValue('close_date', opened.close_date)
-      return
-    }
-    form.setValue('probability', String(probability))
-    if (!open) form.setValue('close_date', isoDate())
-    else if (!wasOpen) form.setValue('close_date', record && stageOf(opened.stage).open ? opened.close_date : '')
   }
 
   const changeContact = (id: number | null) => {
@@ -97,15 +125,29 @@ export function DealForm({ record, start: given, onClose }: { record?: DealPage;
   }
 
   return (
-    <FormFrame what="deal" action={record ? 'Save deal' : 'Add deal'} onSubmit={submit} onCancel={onClose} saving={saving} problem={problem}>
-      <TextField label="Name" required error={messageFor('name')} {...form.register('name', { validate: value => !!value.trim() || 'Enter a name.' })} />
+    <FormFrame
+      what="deal"
+      action={record ? 'Save deal' : 'Add deal'}
+      onSubmit={submit}
+      onCancel={onClose}
+      saving={saving}
+      problem={problem}
+    >
+      <TextField
+        label="Name"
+        required
+        error={messageFor('name')}
+        {...form.register('name', { validate: value => !!value.trim() || 'Enter a name.' })}
+      />
       <TextField
         label="Value"
         required
         before="$"
         inputMode="numeric"
         error={messageFor('value')}
-        {...form.register('value', { validate: value => readDollars(value) !== undefined || 'Enter a value in whole dollars, zero or more.' })}
+        {...form.register('value', {
+          validate: value => readDollars(value) !== undefined || 'Enter a value in whole dollars, zero or more.',
+        })}
       />
       <Picker
         label="Main contact"
@@ -138,7 +180,10 @@ export function DealForm({ record, start: given, onClose }: { record?: DealPage;
           inputMode="numeric"
           disabled={!open}
           error={messageFor('probability')}
-          {...form.register('probability', { validate: value => !value.trim() || readProbability(value) !== undefined || 'Enter a whole number from 0 to 100.' })}
+          {...form.register('probability', {
+            validate: value =>
+              !value.trim() || readProbability(value) !== undefined || 'Enter a whole number from 0 to 100.',
+          })}
         />
         <TextField
           label={open ? 'Expected close date' : 'Close date'}

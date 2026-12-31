@@ -43,7 +43,20 @@ async function checkPort(port, variable) {
 function startBackend() {
   backend = spawn(
     'uv',
-    ['run', '--no-sync', 'uvicorn', 'app.main:app', '--app-dir', 'backend', '--host', '127.0.0.1', '--port', String(apiPort), '--log-level', 'warning'],
+    [
+      'run',
+      '--no-sync',
+      'uvicorn',
+      'app.main:app',
+      '--app-dir',
+      'backend',
+      '--host',
+      '127.0.0.1',
+      '--port',
+      String(apiPort),
+      '--log-level',
+      'warning',
+    ],
     { cwd: root, stdio: ['ignore', 'inherit', 'inherit'] },
   )
   backend.once('error', error => {

@@ -14,7 +14,8 @@ function change(next: Message[]) {
 }
 
 // A new message takes the last one's place, but problems stay until they're closed or time out.
-const show = (text: string, problem: boolean) => change([...messages.filter(message => message.problem).slice(-2), { id: ++lastId, text, problem }])
+const show = (text: string, problem: boolean) =>
+  change([...messages.filter(message => message.problem).slice(-2), { id: ++lastId, text, problem }])
 
 /** Says a change was saved. Only call this once it has been. */
 export const say = (text: string) => show(text, false)
@@ -44,12 +45,18 @@ export function Messages() {
         >
           {!problem && <Icon name="check" />}
           <Toast.Description className="max-w-[60ch]">{text}</Toast.Description>
-          <Toast.Close aria-label="Close message" className="ml-auto grid size-7 shrink-0 place-items-center rounded-md hover:bg-white/15">
+          <Toast.Close
+            aria-label="Close message"
+            className="ml-auto grid size-7 shrink-0 place-items-center rounded-md hover:bg-white/15"
+          >
             <Icon name="close" size={16} />
           </Toast.Close>
         </Toast.Root>
       ))}
-      <Toast.Viewport label="Messages" className="fixed bottom-6 left-1/2 z-60 grid -translate-x-1/2 gap-2 outline-none" />
+      <Toast.Viewport
+        label="Messages"
+        className="fixed bottom-6 left-1/2 z-60 grid -translate-x-1/2 gap-2 outline-none"
+      />
     </Toast.Provider>
   )
 }

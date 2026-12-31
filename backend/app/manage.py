@@ -7,6 +7,7 @@ from contextlib import closing
 from pathlib import Path
 
 from sqlalchemy import delete
+from sqlalchemy.exc import SQLAlchemyError
 
 from app import clock, db, sample_data
 
@@ -54,7 +55,7 @@ def main(arguments: list[str]) -> int:
         case ["seed" | "clear" as command]:
             try:
                 backup = replace(with_sample_data=command == "seed")
-            except Exception as error:
+            except (OSError, sqlite3.Error, SQLAlchemyError) as error:
                 print(f"Nothing was changed, because something went wrong: {error}", file=sys.stderr)
                 return 1
             if backup:

@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, func, insert, or_, select, update
+from sqlalchemy import Connection, delete, func, or_, select, update
 
 from app import clock, db
 from app.db import activities, contacts, deals, organizations
@@ -48,7 +48,7 @@ def add_contact(new: ContactNew) -> ContactRow:
     values = new.model_dump()
     with db.write() as connection:
         check_link(connection, organizations, values, "organization_id", "organization")
-        return _one(connection, connection.execute(insert(contacts).values(values)).inserted_primary_key[0])
+        return _one(connection, db.add(connection, contacts, values))
 
 
 @router.get("/{id}")
@@ -77,7 +77,9 @@ def delete_contact(id: int) -> None:
     with db.write() as connection:
         find(connection, contacts, id, "contact")
         connection.execute(delete(activities).where(activities.c.contact_id == id))
-        connection.execute(update(deals).where(deals.c.contact_id == id).values(contact_id=None, updated_at=clock.now()))
+        connection.execute(
+            update(deals).where(deals.c.contact_id == id).values(contact_id=None, updated_at=clock.now())
+        )
         connection.execute(delete(contacts).where(contacts.c.id == id))
 
 

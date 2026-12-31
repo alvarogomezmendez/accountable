@@ -12,10 +12,30 @@ export function RevenueLine({ months }: { months: MonthFigures[] }) {
   const none = ticks.length === 1
   const last = months.length - 1
   return (
-    <ChartFrame label="Revenue won in each of the last 12 months" heading="Revenue won" months={months} figure={revenue}>
-      <AreaChart responsive data={months} margin={{ top: 30, right: 26, bottom: 0, left: 0 }} style={{ width: '100%', height: 236, marginBottom: 6 }} accessibilityLayer={false}>
+    <ChartFrame
+      label="Revenue won in each of the last 12 months"
+      heading="Revenue won"
+      months={months}
+      figure={revenue}
+    >
+      <AreaChart
+        responsive
+        data={months}
+        margin={{ top: 30, right: 26, bottom: 0, left: 0 }}
+        style={{ width: '100%', height: 236, marginBottom: 6 }}
+        accessibilityLayer={false}
+      >
         {!none && <CartesianGrid vertical={false} stroke="var(--color-line)" />}
-        <XAxis dataKey="month" tickFormatter={monthName} interval={0} axisLine={false} tickLine={false} tickMargin={6} height={26} tick={AXIS} />
+        <XAxis
+          dataKey="month"
+          tickFormatter={monthName}
+          interval={0}
+          axisLine={false}
+          tickLine={false}
+          tickMargin={6}
+          height={26}
+          tick={AXIS}
+        />
         <YAxis
           width={46}
           axisLine={false}
@@ -25,7 +45,10 @@ export function RevenueLine({ months }: { months: MonthFigures[] }) {
           domain={[0, ticks.at(-1) || 1]}
           ticks={ticks}
         />
-        <Tooltip content={<ChartTip figure={revenue} />} cursor={{ stroke: 'var(--color-ink)', strokeDasharray: '3 3' }} />
+        <Tooltip
+          content={<ChartTip figure={revenue} />}
+          cursor={{ stroke: 'var(--color-ink)', strokeDasharray: '3 3' }}
+        />
         <Area
           dataKey="revenue"
           type="linear"
@@ -39,7 +62,14 @@ export function RevenueLine({ months }: { months: MonthFigures[] }) {
           activeDot={{ r: 6, fill: 'var(--color-ink)', stroke: '#fff', strokeWidth: 2 }}
           dot={({ cx, cy, index }) => (
             <g key={index}>
-              <circle cx={cx} cy={cy} r={index === last ? 5.5 : 3.5} fill="var(--color-ink)" stroke="#fff" strokeWidth={2} />
+              <circle
+                cx={cx}
+                cy={cy}
+                r={index === last ? 5.5 : 3.5}
+                fill="var(--color-ink)"
+                stroke="#fff"
+                strokeWidth={2}
+              />
               {index === last && (
                 <text
                   x={(cx ?? 0) + 8}

@@ -20,4 +20,32 @@ pythonpath = ["backend"]
 dev = [
     "httpx2>=2.18.4",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
 ]
+
+[tool.ruff]
+include = ["backend/**/*.py"]
+src = ["backend", "backend/tests"]
+line-length = 120
+
+[tool.ruff.lint]
+extend-select = ["B", "C901", "I", "UP"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ty.environment]
+root = ["backend"]
+
+[tool.ty.src]
+include = ["backend"]
+
+[tool.coverage.run]
+source = ["app"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true

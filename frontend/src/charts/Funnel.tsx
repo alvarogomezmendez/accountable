@@ -14,7 +14,10 @@ export function Funnel({ stages }: { stages: FunnelFigures[] }) {
         return (
           <li key={stage} className="flex min-w-0 flex-col justify-end text-[12px]">
             <span className="num text-[14px] font-bold">{shortMoney(value)}</span>
-            <span className="mt-[5px] mb-2 rounded-t-md" style={{ height: Math.max(3, (value / most) * TALLEST), background: chart }} />
+            <span
+              className="mt-[5px] mb-2 rounded-t-md"
+              style={{ height: Math.max(3, (value / most) * TALLEST), background: chart }}
+            />
             {name}
           </li>
         )

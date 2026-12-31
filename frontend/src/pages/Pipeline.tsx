@@ -1,4 +1,12 @@
-import { DragDropContext, Draggable, Droppable, type DragStart, type DragUpdate, type DropResult, type ResponderProvided } from '@hello-pangea/dnd'
+import {
+  DragDropContext,
+  Draggable,
+  Droppable,
+  type DragStart,
+  type DragUpdate,
+  type DropResult,
+  type ResponderProvided,
+} from '@hello-pangea/dnd'
 import { memo, useState } from 'react'
 import { Link } from 'react-router'
 import type { DealRow } from '../api-types'
@@ -21,12 +29,16 @@ export function Pipeline() {
   const open = openTotals(deals ?? [])
 
   const nameOf = (id: string) => deals?.find(deal => deal.id === Number(id))?.name
-  const placeIn = ({ droppableId, index }: { droppableId: string; index: number }) => `place ${index + 1} in ${stageOf(droppableId as Stage).name}`
+  const placeIn = ({ droppableId, index }: { droppableId: string; index: number }) =>
+    `place ${index + 1} in ${stageOf(droppableId as Stage).name}`
 
   // What a screen reader says while a card is moved with the keyboard.
   const onDragStart = ({ draggableId, source }: DragStart, { announce }: ResponderProvided) =>
-    announce(`Picked up ${nameOf(draggableId)}, ${placeIn(source)}. Use the arrow keys to move it, Space to drop it, or Escape to cancel.`)
-  const onDragUpdate = ({ destination }: DragUpdate, { announce }: ResponderProvided) => announce(destination ? placeIn(destination) : 'Not over a column')
+    announce(
+      `Picked up ${nameOf(draggableId)}, ${placeIn(source)}. Use the arrow keys to move it, Space to drop it, or Escape to cancel.`,
+    )
+  const onDragUpdate = ({ destination }: DragUpdate, { announce }: ResponderProvided) =>
+    announce(destination ? placeIn(destination) : 'Not over a column')
   const onDragEnd = ({ draggableId, source, destination }: DropResult, { announce }: ResponderProvided) => {
     if (!destination || (destination.droppableId === source.droppableId && destination.index === source.index)) {
       return announce(`${nameOf(draggableId)} is back at ${placeIn(source)}`)
@@ -115,7 +127,11 @@ function Column({ stage, deals, onAdd }: { stage: Stage; deals: DealRow[]; onAdd
       </div>
       <Droppable droppableId={stage}>
         {drop => (
-          <ol ref={drop.innerRef} {...drop.droppableProps} className="min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-6 [scrollbar-width:none]">
+          <ol
+            ref={drop.innerRef}
+            {...drop.droppableProps}
+            className="min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-6 [scrollbar-width:none]"
+          >
             {deals.map((deal, index) => (
               <Card key={deal.id} deal={deal} index={index} />
             ))}
@@ -144,7 +160,9 @@ const Card = memo(function Card({ deal, index }: { deal: DealRow; index: number 
               {deal.late && <LateLabel />}
             </span>
             <span className="mt-[5px] block text-[13.5px] leading-[1.3] font-semibold break-words">{deal.name}</span>
-            <span className="block truncate text-[12px] text-quiet">{deal.organization?.name ?? 'No organization'}</span>
+            <span className="block truncate text-[12px] text-quiet">
+              {deal.organization?.name ?? 'No organization'}
+            </span>
             <span className="mt-[9px] flex items-center justify-between text-[12px]">
               <span className="num font-semibold tracking-[-.06em]">{deal.probability}%</span>
               <span className="text-quiet">{shortDate(deal.close_date)}</span>

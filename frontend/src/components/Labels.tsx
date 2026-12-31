@@ -1,7 +1,8 @@
 import { stageOf, statusName, type Stage, type Status } from '../lib/stages'
 import { Icon } from './icons'
 
-const LABEL = 'inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] leading-[1.4] font-semibold whitespace-nowrap'
+const LABEL =
+  'inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] leading-[1.4] font-semibold whitespace-nowrap'
 
 export function StageLabel({ stage }: { stage: Stage }) {
   const { name, solid } = stageOf(stage)
@@ -19,7 +20,9 @@ export function StatusLabel({ status }: { status: Status }) {
 }
 
 export function LateLabel() {
-  return <span className="rounded-[5px] bg-raspberry-dark px-[7px] py-0.5 text-[11px] font-semibold text-white">Late</span>
+  return (
+    <span className="rounded-[5px] bg-raspberry-dark px-[7px] py-0.5 text-[11px] font-semibold text-white">Late</span>
+  )
 }
 
 const FOLLOW_UP = {

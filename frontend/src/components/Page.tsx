@@ -7,7 +7,17 @@ export function useTitle(title: string) {
 }
 
 /** A section's page: a large title with its main action at the top right. */
-export function Page({ title, beside, action, children }: { title: string; beside?: ReactNode; action?: ReactNode; children?: ReactNode }) {
+export function Page({
+  title,
+  beside,
+  action,
+  children,
+}: {
+  title: string
+  beside?: ReactNode
+  action?: ReactNode
+  children?: ReactNode
+}) {
   useTitle(title)
   return (
     <main className="min-w-0 px-7 pt-[30px] pb-9">

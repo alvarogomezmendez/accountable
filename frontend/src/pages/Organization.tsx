@@ -21,7 +21,12 @@ export function Organization({ id }: { id: number }) {
   )
   return (
     <>
-      <RecordPage section="organizations" query={query} onEdit={() => setOpen('edit')} onDelete={() => setOpen('delete')}>
+      <RecordPage
+        section="organizations"
+        query={query}
+        onEdit={() => setOpen('edit')}
+        onDelete={() => setOpen('delete')}
+      >
         {({ website, industry, notes, contacts, deals, open_value, open_deal_count }) => (
           <>
             <section aria-label="Figures" className="mb-[26px] grid grid-cols-3 gap-6">
@@ -37,7 +42,12 @@ export function Organization({ id }: { id: number }) {
                       [
                         'Website',
                         website && (
-                          <a href={website} target="_blank" rel="noreferrer" className="font-semibold text-cerulean-dark hover:underline">
+                          <a
+                            href={website}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-semibold text-cerulean-dark hover:underline"
+                          >
                             {shortAddress(website)}
                           </a>
                         ),
@@ -48,11 +58,23 @@ export function Organization({ id }: { id: number }) {
                   />
                 </Panel>
                 <Panel title="Contacts" action={add('contact')}>
-                  {contacts.length ? <LinkedContacts contacts={contacts} /> : <Empty small title="No contacts yet">Add the people you deal with here.</Empty>}
+                  {contacts.length ? (
+                    <LinkedContacts contacts={contacts} />
+                  ) : (
+                    <Empty small title="No contacts yet">
+                      Add the people you deal with here.
+                    </Empty>
+                  )}
                 </Panel>
               </div>
               <Panel title="Deals" action={add('deal')}>
-                {deals.length ? <LinkedDeals deals={deals} /> : <Empty small title="No deals yet">Add the first sale you're working on with them.</Empty>}
+                {deals.length ? (
+                  <LinkedDeals deals={deals} />
+                ) : (
+                  <Empty small title="No deals yet">
+                    Add the first sale you're working on with them.
+                  </Empty>
+                )}
               </Panel>
             </div>
           </>
@@ -61,7 +83,14 @@ export function Organization({ id }: { id: number }) {
       {open === 'edit' && <OrganizationPanel id={id} onClose={close} />}
       {open === 'contact' && <ContactPanel start={{ organization_id: id }} onClose={close} />}
       {open === 'deal' && <DealPanel start={{ organization_id: id }} onClose={close} />}
-      {open === 'delete' && query.data && <DeleteDialog section="organizations" record={query.data} onClose={close} onDeleted={() => navigate('/organizations')} />}
+      {open === 'delete' && query.data && (
+        <DeleteDialog
+          section="organizations"
+          record={query.data}
+          onClose={close}
+          onDeleted={() => navigate('/organizations')}
+        />
+      )}
     </>
   )
 }

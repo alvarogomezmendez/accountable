@@ -29,10 +29,14 @@ function upToDate(fresh) {
 let code = 0
 try {
   const description = join(work, 'openapi.json')
-  const { status } = spawnSync('uv', ['run', '--no-sync', '--directory', 'backend', 'python', '-m', 'app.manage', 'openapi', description], {
-    cwd: root,
-    stdio: 'inherit',
-  })
+  const { status } = spawnSync(
+    'uv',
+    ['run', '--no-sync', '--directory', 'backend', 'python', '-m', 'app.manage', 'openapi', description],
+    {
+      cwd: root,
+      stdio: 'inherit',
+    },
+  )
   if (status !== 0) throw new Error("Couldn't read the backend's description of its API.")
   const output = check ? join(work, 'types') : target
   await createClient({ input: description, output, plugins: ['@hey-api/typescript'], logs: { level: 'silent' } })

@@ -1,4 +1,11 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import {
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type Ref,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from 'react'
 import { Icon } from './icons'
 
 export const FIELD =
@@ -13,7 +20,10 @@ export function Field({
   hint,
   required,
   children,
-}: Shared & { required?: boolean; children: (props: { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }) => ReactNode }) {
+}: Shared & {
+  required?: boolean
+  children: (props: { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }) => ReactNode
+}) {
   const id = useId()
   const note = error ?? hint
   return (
@@ -32,23 +42,50 @@ export function Field({
   )
 }
 
-export function TextField({ label, error, hint, before, ...rest }: Shared & { before?: string; ref?: Ref<HTMLInputElement> } & InputHTMLAttributes<HTMLInputElement>) {
+export function TextField({
+  label,
+  error,
+  hint,
+  before,
+  ...rest
+}: Shared & { before?: string; ref?: Ref<HTMLInputElement> } & InputHTMLAttributes<HTMLInputElement>) {
   return (
     <Field label={label} error={error} hint={hint} required={rest.required}>
       {props => (
         <div className="relative">
           {before && <span className="num absolute inset-y-0 left-3 grid place-items-center text-quiet">{before}</span>}
-          <input autoComplete="off" {...rest} {...props} required={undefined} aria-required={rest.required} className={`${FIELD} h-[42px] ${before ? 'num pl-7' : ''}`} />
+          <input
+            autoComplete="off"
+            {...rest}
+            {...props}
+            required={undefined}
+            aria-required={rest.required}
+            className={`${FIELD} h-[42px] ${before ? 'num pl-7' : ''}`}
+          />
         </div>
       )}
     </Field>
   )
 }
 
-export function LongTextField({ label, error, hint, ...rest }: Shared & { ref?: Ref<HTMLTextAreaElement> } & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function LongTextField({
+  label,
+  error,
+  hint,
+  ...rest
+}: Shared & { ref?: Ref<HTMLTextAreaElement> } & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <Field label={label} error={error} hint={hint} required={rest.required}>
-      {props => <textarea rows={4} {...rest} {...props} required={undefined} aria-required={rest.required} className={`${FIELD} resize-y py-2.5`} />}
+      {props => (
+        <textarea
+          rows={4}
+          {...rest}
+          {...props}
+          required={undefined}
+          aria-required={rest.required}
+          className={`${FIELD} resize-y py-2.5`}
+        />
+      )}
     </Field>
   )
 }
@@ -59,7 +96,10 @@ export function ChoiceField({
   hint,
   choices,
   ...rest
-}: Shared & { choices: readonly { id: string; name: string }[]; ref?: Ref<HTMLSelectElement> } & SelectHTMLAttributes<HTMLSelectElement>) {
+}: Shared & {
+  choices: readonly { id: string; name: string }[]
+  ref?: Ref<HTMLSelectElement>
+} & SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <Field label={label} error={error} hint={hint} required>
       {props => (

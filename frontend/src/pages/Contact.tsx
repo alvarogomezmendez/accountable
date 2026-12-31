@@ -19,17 +19,40 @@ export function Contact({ id }: { id: number }) {
   const close = () => setOpen(undefined)
   return (
     <>
-      <RecordPage section="contacts" query={query} labels={({ status }) => <StatusLabel status={status} />} onEdit={() => setOpen('edit')} onDelete={() => setOpen('delete')}>
+      <RecordPage
+        section="contacts"
+        query={query}
+        labels={({ status }) => <StatusLabel status={status} />}
+        onEdit={() => setOpen('edit')}
+        onDelete={() => setOpen('delete')}
+      >
         {({ organization, job_title, email, phone, deals }) => (
           <div className="grid grid-cols-2 items-start gap-3.5">
             <div className="grid gap-3.5">
               <Panel title="Details">
                 <Details
                   items={[
-                    ['Organization', organization && <TextLink to={`/organizations/${organization.id}`}>{organization.name}</TextLink>],
+                    [
+                      'Organization',
+                      organization && <TextLink to={`/organizations/${organization.id}`}>{organization.name}</TextLink>,
+                    ],
                     ['Job title', job_title],
-                    ['Email', email && <a href={`mailto:${email}`} className={LINK}>{email}</a>],
-                    ['Phone', phone && <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className={LINK}>{phone}</a>],
+                    [
+                      'Email',
+                      email && (
+                        <a href={`mailto:${email}`} className={LINK}>
+                          {email}
+                        </a>
+                      ),
+                    ],
+                    [
+                      'Phone',
+                      phone && (
+                        <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className={LINK}>
+                          {phone}
+                        </a>
+                      ),
+                    ],
                   ]}
                 />
               </Panel>
@@ -41,7 +64,13 @@ export function Contact({ id }: { id: number }) {
                   </Button>
                 }
               >
-                {deals.length ? <LinkedDeals deals={deals} /> : <Empty small title="No deals yet">Deals they're the main contact for will show here.</Empty>}
+                {deals.length ? (
+                  <LinkedDeals deals={deals} />
+                ) : (
+                  <Empty small title="No deals yet">
+                    Deals they're the main contact for will show here.
+                  </Empty>
+                )}
               </Panel>
             </div>
             <Timeline section="contacts" id={id} />
@@ -49,8 +78,12 @@ export function Contact({ id }: { id: number }) {
         )}
       </RecordPage>
       {open === 'edit' && <ContactPanel id={id} onClose={close} />}
-      {open === 'deal' && <DealPanel start={{ contact_id: id, organization_id: query.data?.organization?.id }} onClose={close} />}
-      {open === 'delete' && query.data && <DeleteDialog section="contacts" record={query.data} onClose={close} onDeleted={() => navigate('/contacts')} />}
+      {open === 'deal' && (
+        <DealPanel start={{ contact_id: id, organization_id: query.data?.organization?.id }} onClose={close} />
+      )}
+      {open === 'delete' && query.data && (
+        <DeleteDialog section="contacts" record={query.data} onClose={close} onDeleted={() => navigate('/contacts')} />
+      )}
     </>
   )
 }

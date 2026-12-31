@@ -4,14 +4,16 @@ import { expect } from './fixtures'
 /** The names in a table's first column, from top to bottom. Rows that don't match a search are hidden. */
 export const names = (page: Page) => page.locator('tbody tr:visible td:first-child').allInnerTexts()
 
-export const row = (page: Page, name: string) => page.getByRole('row').filter({ has: page.getByRole('link', { name, exact: true }) })
+export const row = (page: Page, name: string) =>
+  page.getByRole('row').filter({ has: page.getByRole('link', { name, exact: true }) })
 
 export const search = (page: Page, words: string) => page.getByRole('searchbox').fill(words)
 
 export const panel = (page: Page) => page.getByRole('dialog')
 
 /** A message at the bottom of the screen. */
-export const message = (page: Page, text: string | RegExp) => page.getByRole('region', { name: 'Messages' }).getByText(text)
+export const message = (page: Page, text: string | RegExp) =>
+  page.getByRole('region', { name: 'Messages' }).getByText(text)
 
 /** Picks a record in a form by typing part of its name. */
 export async function pick(page: Page, field: string, name: string) {
@@ -28,7 +30,8 @@ export async function confirmDelete(page: Page, name: string, warning: string) {
   await expect(dialog).toBeHidden()
 }
 
-export const isSorted = (texts: string[], compare: (a: string, b: string) => number) => texts.every((text, i) => i === 0 || compare(texts[i - 1]!, text) <= 0)
+export const isSorted = (texts: string[], compare: (a: string, b: string) => number) =>
+  texts.every((text, i) => i === 0 || compare(texts[i - 1]!, text) <= 0)
 
 export const alphabetically = new Intl.Collator('en', { sensitivity: 'base', numeric: true }).compare
 

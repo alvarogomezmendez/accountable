@@ -58,7 +58,15 @@ function Everything({ figures, onAdd }: { figures: Figures; onAdd: () => void })
       <StageBlocks stages={stages} />
       {nothing && (
         <div className="mb-3.5 rounded-panel bg-white shadow-panel">
-          <Empty small title="No open deals yet" action={<Button size="small" icon="plus" onClick={onAdd}>Add your first deal</Button>}>
+          <Empty
+            small
+            title="No open deals yet"
+            action={
+              <Button size="small" icon="plus" onClick={onAdd}>
+                Add your first deal
+              </Button>
+            }
+          >
             Add a sale you're working on, and the figures here will start to fill in.
           </Empty>
         </div>
@@ -72,7 +80,11 @@ function Everything({ figures, onAdd }: { figures: Figures; onAdd: () => void })
         </Panel>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,.95fr)] gap-3.5">
-        <Panel title="Follow-ups" id="follow-ups" note={follow_ups.length > 0 && `${follow_ups.length} open, ${overdue} overdue`}>
+        <Panel
+          title="Follow-ups"
+          id="follow-ups"
+          note={follow_ups.length > 0 && `${follow_ups.length} open, ${overdue} overdue`}
+        >
           <FollowUps followUps={follow_ups} />
         </Panel>
         <Panel title="Recent activity">
@@ -117,7 +129,10 @@ function FollowUps({ followUps }: { followUps: FollowUp[] }) {
               {ticked && <Icon name="check" size={16} />}
             </button>
             <Link to={path} className="group min-w-0">
-              <span className="block truncate leading-[1.3] font-semibold group-hover:underline" title={item.description}>
+              <span
+                className="block truncate leading-[1.3] font-semibold group-hover:underline"
+                title={item.description}
+              >
                 {item.description}
               </span>
               <span className="block truncate text-[12px] leading-[19.6px] text-quiet">
@@ -152,7 +167,10 @@ function Recent({ activities }: { activities: Activity[] }) {
                 <span className="sr-only">{typeName(item.type)}</span>
               </span>
               <span className="min-w-0">
-                <span className="block truncate leading-[1.3] font-semibold group-hover:underline" title={whatHappened(item)}>
+                <span
+                  className="block truncate leading-[1.3] font-semibold group-hover:underline"
+                  title={whatHappened(item)}
+                >
                   {whatHappened(item)}
                 </span>
                 <span className="block truncate text-[12px] leading-[19.6px] text-quiet">

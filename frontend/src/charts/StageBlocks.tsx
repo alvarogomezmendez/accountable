@@ -22,7 +22,9 @@ export function StageBlocks({ stages }: { stages: StageFigures[] }) {
               <span className="block text-[13px] font-medium">{plural(count, 'deal')}</span>
             </span>
             <span>
-              <span className="num block text-[32px] leading-[1.2] font-bold tracking-[-.07em]">{shortMoney(value)}</span>
+              <span className="num block text-[32px] leading-[1.2] font-bold tracking-[-.07em]">
+                {shortMoney(value)}
+              </span>
               <span className="block text-[13px] font-medium">{shortMoney(expected)} expected</span>
             </span>
           </Link>

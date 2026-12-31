@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, type RouteObject } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { Layout } from './components/Layout'
 import { Messages } from './components/Messages'
@@ -15,7 +15,7 @@ import { Organizations } from './pages/Organizations'
 import { Pipeline } from './pages/Pipeline'
 import { createQueryClient } from './queries'
 
-const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     Component: Layout,
     children: [
@@ -30,8 +30,9 @@ const router = createBrowserRouter([
       { path: '*', element: <NotFound /> },
     ],
   },
-])
+]
 
+const router = createBrowserRouter(routes)
 const queryClient = createQueryClient()
 
 export function App() {

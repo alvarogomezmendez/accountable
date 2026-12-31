@@ -6,17 +6,34 @@ import type { Stage } from './stages'
 const TODAY = '2026-06-17'
 
 const card = (name: string, stage: Stage, position: number, more: Partial<DealRow> = {}): DealRow => ({
-  id: name.charCodeAt(0), name, stage, position, value: 100, probability: 33, close_date: '2026-08-01', late: false, organization: null, contact: null, ...more,
+  id: name.charCodeAt(0),
+  name,
+  stage,
+  position,
+  value: 100,
+  probability: 33,
+  close_date: '2026-08-01',
+  late: false,
+  organization: null,
+  contact: null,
+  ...more,
 })
 
 // Listed out of order on purpose.
-const deals = [card('C', 'new', 2), card('A', 'new', 0), card('X', 'proposal', 0), card('B', 'new', 1), card('Y', 'proposal', 1)]
+const deals = [
+  card('C', 'new', 2),
+  card('A', 'new', 0),
+  card('X', 'proposal', 0),
+  card('B', 'new', 1),
+  card('Y', 'proposal', 1),
+]
 const id = (name: string) => name.charCodeAt(0)
 
 function drop(name: string, stage: Stage, place: number, from = deals) {
   const { deals: after, before } = moveCard(from, id(name), stage, place, TODAY)
   const columns = columnsOf(after)
-  for (const column of Object.values(columns)) expect(column.map(deal => deal.position)).toEqual(column.map((_, i) => i))
+  for (const column of Object.values(columns))
+    expect(column.map(deal => deal.position)).toEqual(column.map((_, i) => i))
   const names = (stage: Stage) => columns[stage].map(deal => deal.name).join('')
   return { names, before: before && String.fromCharCode(before), card: after.find(deal => deal.id === id(name))! }
 }

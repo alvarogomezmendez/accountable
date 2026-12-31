@@ -17,12 +17,19 @@ function andFollowUps(entries: string, followUps: number) {
 const willBe = (count: number) => (count === 1 ? 'will be' : 'will all be')
 
 export function organizationWarning({ contacts, deals }: Pick<OrganizationPage, 'contacts' | 'deals'>) {
-  const linked = [contacts.length && plural(contacts.length, 'contact'), deals.length && plural(deals.length, 'deal')].filter(Boolean)
+  const linked = [
+    contacts.length && plural(contacts.length, 'contact'),
+    deals.length && plural(deals.length, 'deal'),
+  ].filter(Boolean)
   if (linked.length === 0) return ['No contacts or deals are linked to it.']
   return [`Its ${linked.join(' and ')} will be kept, without an organization.`]
 }
 
-export function contactWarning({ deals, activity_count, open_follow_up_count }: Pick<ContactPage, 'deals' | 'activity_count' | 'open_follow_up_count'>) {
+export function contactWarning({
+  deals,
+  activity_count,
+  open_follow_up_count,
+}: Pick<ContactPage, 'deals' | 'activity_count' | 'open_follow_up_count'>) {
   const parts: string[] = []
   if (deals.length) parts.push(`Their ${plural(deals.length, 'deal')} will be kept, without a main contact.`)
   if (activity_count) {
@@ -32,13 +39,19 @@ export function contactWarning({ deals, activity_count, open_follow_up_count }: 
   return parts.length ? parts : ['No deals or activities are linked to them.']
 }
 
-export function dealWarning(deal: Pick<DealPage, 'stage' | 'value' | 'activity_count' | 'open_follow_up_count' | 'organization' | 'contact'>) {
+export function dealWarning(
+  deal: Pick<DealPage, 'stage' | 'value' | 'activity_count' | 'open_follow_up_count' | 'organization' | 'contact'>,
+) {
   const kept = [deal.organization && 'organization', deal.contact && 'contact'].filter(Boolean)
   const parts: string[] = []
-  if (deal.stage === 'won') parts.push(`This deal is won, so its ${money(deal.value)} will leave the revenue on the dashboard.`)
+  if (deal.stage === 'won')
+    parts.push(`This deal is won, so its ${money(deal.value)} will leave the revenue on the dashboard.`)
   if (kept.length) parts.push(`Its ${kept.join(' and ')} will be kept.`)
   if (deal.activity_count) {
-    const entries = andFollowUps(`Its ${plural(deal.activity_count, 'timeline entry', 'timeline entries')}`, deal.open_follow_up_count)
+    const entries = andFollowUps(
+      `Its ${plural(deal.activity_count, 'timeline entry', 'timeline entries')}`,
+      deal.open_follow_up_count,
+    )
     parts.push(`${entries} ${willBe(deal.activity_count)} deleted.`)
   }
   return parts.length ? parts : ['Nothing else is linked to it.']
@@ -51,10 +64,24 @@ async function warningFor(section: Section, id: number) {
 }
 
 /** Asks first, names the record, and says what will happen to everything linked to it. */
-export function DeleteDialog({ section, record, onClose, onDeleted }: { section: Section; record: { id: number; name: string }; onClose: () => void; onDeleted?: () => void }) {
+export function DeleteDialog({
+  section,
+  record,
+  onClose,
+  onDeleted,
+}: {
+  section: Section
+  record: { id: number; name: string }
+  onClose: () => void
+  onDeleted?: () => void
+}) {
   const kind = KIND[section]
   // Always counted again, so the numbers are the actual ones.
-  const warning = useQuery({ queryKey: [section, record.id, 'warning'], queryFn: () => warningFor(section, record.id), gcTime: 0 })
+  const warning = useQuery({
+    queryKey: [section, record.id, 'warning'],
+    queryFn: () => warningFor(section, record.id),
+    gcTime: 0,
+  })
   return (
     <ConfirmDelete
       title={`Delete ${record.name}?`}
@@ -69,7 +96,9 @@ export function DeleteDialog({ section, record, onClose, onDeleted }: { section:
       gone={[section, record.id]}
       onClose={onClose}
     >
-      {warning.isError ? `Couldn't check what's linked to it. ${warning.error.message}` : (warning.data ?? ['Checking what is linked to it.']).join(' ')}
+      {warning.isError
+        ? `Couldn't check what's linked to it. ${warning.error.message}`
+        : (warning.data ?? ['Checking what is linked to it.']).join(' ')}
     </ConfirmDelete>
   )
 }

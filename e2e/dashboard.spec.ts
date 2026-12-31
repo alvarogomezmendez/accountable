@@ -3,7 +3,8 @@ import { expect, test } from './fixtures'
 import { day, panel, row, search } from './steps'
 
 const region = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
-const headline = (page: Page, label: string) => region(page, 'Headline figures').locator('> div').filter({ hasText: label })
+const headline = (page: Page, label: string) =>
+  region(page, 'Headline figures').locator('> div').filter({ hasText: label })
 const inMonth = (page: Page, chart: string, date: string) => {
   const month = new Date(`${date}T12:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
   return page.getByRole('table', { name: chart }).getByRole('row').filter({ hasText: month }).getByRole('cell')
@@ -15,23 +16,44 @@ test('every part shows the sample data, and matches the pipeline', async ({ page
   await expect(headline(page, 'Revenue won this month')).toContainText(`$${this_month.revenue.toLocaleString('en-US')}`)
   await expect(headline(page, 'Open pipeline')).toContainText('$886,500')
   await expect(headline(page, 'Expected revenue')).toContainText(`$${open.expected.toLocaleString('en-US')}`)
-  await expect(region(page, 'Open pipeline by stage').getByRole('link')).toHaveText([/New.*\$131K/, /Qualified.*\$213K/, /Proposal.*\$244K/, /Negotiation.*\$298\.5K/])
-  await expect(region(page, 'Sales funnel').getByRole('listitem')).toHaveText([/New/, /Qualified/, /Proposal/, /Negotiation/, /\$724\.5KWon/])
+  await expect(region(page, 'Open pipeline by stage').getByRole('link')).toHaveText([
+    /New.*\$131K/,
+    /Qualified.*\$213K/,
+    /Proposal.*\$244K/,
+    /Negotiation.*\$298\.5K/,
+  ])
+  await expect(region(page, 'Sales funnel').getByRole('listitem')).toHaveText([
+    /New/,
+    /Qualified/,
+    /Proposal/,
+    /Negotiation/,
+    /\$724\.5KWon/,
+  ])
   expect(months).toHaveLength(12)
-  await expect(page.getByRole('table', { name: 'Deals won in each of the last 12 months' }).getByRole('row')).toHaveCount(13)
+  await expect(
+    page.getByRole('table', { name: 'Deals won in each of the last 12 months' }).getByRole('row'),
+  ).toHaveCount(13)
 
-  await region(page, 'Open pipeline by stage').getByRole('link', { name: /Proposal/ }).click()
+  await region(page, 'Open pipeline by stage')
+    .getByRole('link', { name: /Proposal/ })
+    .click()
   await expect(page).toHaveURL('/pipeline')
   await expect(page.getByRole('group', { name: 'Open pipeline' })).toContainText('$886,500')
-  await expect(page.getByRole('group', { name: 'Expected revenue' })).toContainText(`$${open.expected.toLocaleString('en-US')}`)
-  for (const [name, { value }] of ['New', 'Qualified', 'Proposal', 'Negotiation'].map((name, i) => [name, stages[i]] as const)) {
+  await expect(page.getByRole('group', { name: 'Expected revenue' })).toContainText(
+    `$${open.expected.toLocaleString('en-US')}`,
+  )
+  for (const [name, { value }] of ['New', 'Qualified', 'Proposal', 'Negotiation'].map(
+    (name, i) => [name, stages[i]] as const,
+  )) {
     await expect(region(page, name)).toContainText(`$${value.toLocaleString('en-US')}`)
   }
 })
 
 test("winning a deal changes the figures, its month and the contact's status", async ({ page, api }) => {
   const contact = await (await api.post('/api/contacts', { data: { name: 'Winning contact' } })).json()
-  await api.post('/api/deals', { data: { name: 'Winning deal', value: 11_111, stage: 'negotiation', contact_id: contact.id } })
+  await api.post('/api/deals', {
+    data: { name: 'Winning deal', value: 11_111, stage: 'negotiation', contact_id: contact.id },
+  })
   const before = await (await api.get('/api/dashboard')).json()
   const dollars = (value: number) => `$${value.toLocaleString('en-US')}`
 
@@ -49,8 +71,12 @@ test("winning a deal changes the figures, its month and the contact's status", a
   await expect(headline(page, 'Revenue won this month')).toContainText(dollars(before.this_month.revenue + 11_111))
   await expect(headline(page, 'Deals won this month')).toContainText(String(before.this_month.deals + 1))
   await expect(headline(page, 'Open pipeline')).toContainText(dollars(before.open.value - 11_111))
-  await expect(inMonth(page, 'Revenue won in each of the last 12 months', day(0))).toHaveText(dollars(before.this_month.revenue + 11_111))
-  await expect(region(page, 'Recent activity').getByRole('listitem').first()).toContainText('Moved from Negotiation to Won')
+  await expect(inMonth(page, 'Revenue won in each of the last 12 months', day(0))).toHaveText(
+    dollars(before.this_month.revenue + 11_111),
+  )
+  await expect(region(page, 'Recent activity').getByRole('listitem').first()).toContainText(
+    'Moved from Negotiation to Won',
+  )
 
   // A close date corrected by hand moves the revenue to that month.
   const lastYear = before.months[2].month.slice(0, 8) + '15'
@@ -62,7 +88,9 @@ test("winning a deal changes the figures, its month and the contact's status", a
   await expect(panel(page)).toBeHidden()
   await page.goto('/')
   await expect(headline(page, 'Revenue won this month')).toContainText(dollars(before.this_month.revenue))
-  await expect(inMonth(page, 'Revenue won in each of the last 12 months', lastYear)).toHaveText(dollars(before.months[2].revenue + 11_111))
+  await expect(inMonth(page, 'Revenue won in each of the last 12 months', lastYear)).toHaveText(
+    dollars(before.months[2].revenue + 11_111),
+  )
 
   await page.goto('/contacts')
   await expect(row(page, 'Winning contact')).toContainText('Customer')
@@ -71,7 +99,9 @@ test("winning a deal changes the figures, its month and the contact's status", a
 test('a new follow-up appears, moves the counts, and leaves when marked done', async ({ page, api }) => {
   await page.goto('/')
   await expect(page.getByRole('link', { name: '3 overdue, 2 due today' })).toBeVisible()
-  await api.post('/api/activities', { data: { type: 'call', description: 'Ring the printer', contact_id: 1, follow_up_date: day(-30) } })
+  await api.post('/api/activities', {
+    data: { type: 'call', description: 'Ring the printer', contact_id: 1, follow_up_date: day(-30) },
+  })
   await page.reload()
   await expect(page.getByRole('link', { name: '4 overdue, 2 due today' })).toBeVisible()
   const followUps = region(page, 'Follow-ups')

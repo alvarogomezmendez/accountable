@@ -5,7 +5,19 @@ import { monthAndYear } from '../lib/format'
 export const AXIS = { fontFamily: 'var(--font-mono)', fontSize: 11, fill: 'var(--color-quiet)' }
 
 /** A chart, with the same figures as a table for screen readers. */
-export function ChartFrame({ label, heading, months, figure, children }: { label: string; heading: string; months: MonthFigures[]; figure: (month: MonthFigures) => string; children: ReactNode }) {
+export function ChartFrame({
+  label,
+  heading,
+  months,
+  figure,
+  children,
+}: {
+  label: string
+  heading: string
+  months: MonthFigures[]
+  figure: (month: MonthFigures) => string
+  children: ReactNode
+}) {
   return (
     <div className="relative">
       <div aria-hidden="true">{children}</div>
@@ -33,7 +45,11 @@ export function ChartFrame({ label, heading, months, figure, children }: { label
   )
 }
 
-type TipProps = { active?: boolean; payload?: readonly { payload?: MonthFigures }[]; figure: (month: MonthFigures) => string }
+type TipProps = {
+  active?: boolean
+  payload?: readonly { payload?: MonthFigures }[]
+  figure: (month: MonthFigures) => string
+}
 
 export function ChartTip({ active, payload, figure }: TipProps) {
   const month = payload?.[0]?.payload

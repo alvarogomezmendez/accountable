@@ -36,7 +36,12 @@ const columns = column.columns([
         </Link>
       ),
   }),
-  column.accessor(row => row.job_title ?? undefined, { id: 'job_title', header: 'Job title', sortFn: byText, meta: { search: true, width: '17%' } }),
+  column.accessor(row => row.job_title ?? undefined, {
+    id: 'job_title',
+    header: 'Job title',
+    sortFn: byText,
+    meta: { search: true, width: '17%' },
+  }),
   column.accessor(row => row.email ?? undefined, {
     id: 'email',
     header: 'Email',
@@ -49,7 +54,12 @@ const columns = column.columns([
         </a>
       ),
   }),
-  column.accessor(row => row.phone ?? undefined, { id: 'phone', header: 'Phone', sortFn: byText, meta: { search: true, width: '120px' } }),
+  column.accessor(row => row.phone ?? undefined, {
+    id: 'phone',
+    header: 'Phone',
+    sortFn: byText,
+    meta: { search: true, width: '120px' },
+  }),
   column.accessor(row => statusName(row.status), {
     id: 'status',
     header: 'Status',
@@ -68,7 +78,10 @@ export function Contacts() {
   const status = STATUSES.find(({ id }) => id === parameters.get('status'))
   const [editing, setEditing] = useState<number | 'new'>()
   const [deleting, setDeleting] = useState<ContactRow>()
-  const shown = useMemo(() => (status ? query.data?.filter(contact => contact.status === status.id) : query.data), [query.data, status])
+  const shown = useMemo(
+    () => (status ? query.data?.filter(contact => contact.status === status.id) : query.data),
+    [query.data, status],
+  )
   const add = (
     <Button icon="plus" onClick={() => setEditing('new')}>
       Add contact

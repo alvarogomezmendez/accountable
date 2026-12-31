@@ -37,14 +37,24 @@ export function Deal({ id }: { id: number }) {
                 <Figure label="Value">{money(deal.value)}</Figure>
                 <Figure label="Probability">{deal.probability}%</Figure>
                 <Figure label="Expected revenue">{money(totals([deal]).expected)}</Figure>
-                <Figure label={open ? 'Expected close' : `${name} on`}>{deal.close_date ? shortDate(deal.close_date) : 'No date'}</Figure>
+                <Figure label={open ? 'Expected close' : `${name} on`}>
+                  {deal.close_date ? shortDate(deal.close_date) : 'No date'}
+                </Figure>
               </section>
               <div className="grid grid-cols-2 items-start gap-3.5">
                 <Panel title="Details">
                   <Details
                     items={[
-                      ['Organization', deal.organization && <TextLink to={`/organizations/${deal.organization.id}`}>{deal.organization.name}</TextLink>],
-                      ['Main contact', deal.contact && <TextLink to={`/contacts/${deal.contact.id}`}>{deal.contact.name}</TextLink>],
+                      [
+                        'Organization',
+                        deal.organization && (
+                          <TextLink to={`/organizations/${deal.organization.id}`}>{deal.organization.name}</TextLink>
+                        ),
+                      ],
+                      [
+                        'Main contact',
+                        deal.contact && <TextLink to={`/contacts/${deal.contact.id}`}>{deal.contact.name}</TextLink>,
+                      ],
                       ['Stage', name],
                       ['Close date', deal.close_date && <span className="num">{fullDate(deal.close_date)}</span>],
                     ]}
@@ -57,7 +67,9 @@ export function Deal({ id }: { id: number }) {
         }}
       </RecordPage>
       {open === 'edit' && <DealPanel id={id} onClose={close} />}
-      {open === 'delete' && query.data && <DeleteDialog section="deals" record={query.data} onClose={close} onDeleted={() => navigate('/deals')} />}
+      {open === 'delete' && query.data && (
+        <DeleteDialog section="deals" record={query.data} onClose={close} onDeleted={() => navigate('/deals')} />
+      )}
     </>
   )
 }

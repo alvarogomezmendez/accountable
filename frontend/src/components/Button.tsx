@@ -13,7 +13,12 @@ const SIZES = {
   small: 'h-[34px] gap-1 px-3 text-[13px]',
 }
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & { ref?: Ref<HTMLButtonElement>; kind?: keyof typeof KINDS; size?: keyof typeof SIZES; icon?: IconName }
+type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
+  ref?: Ref<HTMLButtonElement>
+  kind?: keyof typeof KINDS
+  size?: keyof typeof SIZES
+  icon?: IconName
+}
 
 export function Button({ kind = 'main', size = 'large', icon, className = '', children, ...rest }: Props) {
   return (
@@ -29,7 +34,12 @@ export function Button({ kind = 'main', size = 'large', icon, className = '', ch
 }
 
 /** A button that's only an icon. Its label is read aloud, and shows on hover. */
-export function IconButton({ icon, label, className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: IconName; label: string }) {
+export function IconButton({
+  icon,
+  label,
+  className = '',
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { icon: IconName; label: string }) {
   return (
     <button
       type="button"

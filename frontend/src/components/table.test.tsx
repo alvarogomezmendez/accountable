@@ -4,7 +4,14 @@ import { expect, test, vi } from 'vitest'
 import { stageOf, stageOrder, type Stage } from '../lib/stages'
 import { byNumber, byText, columnsFor, DataTable } from './DataTable'
 
-type Deal = { id: number; name: string; organization: string | null; stage: Stage; value: number; close_date: string | null }
+type Deal = {
+  id: number
+  name: string
+  organization: string | null
+  stage: Stage
+  value: number
+  close_date: string | null
+}
 
 const deals: Deal[] = [
   { id: 1, name: 'beta', organization: 'Zed Ltd', stage: 'won', value: 900, close_date: '2026-03-01' },
@@ -17,7 +24,12 @@ const deals: Deal[] = [
 const column = columnsFor<Deal>()
 const columns = column.columns([
   column.accessor('name', { header: 'Name', sortFn: byText, meta: { search: true } }),
-  column.accessor(deal => deal.organization ?? undefined, { id: 'organization', header: 'Organization', sortFn: byText, meta: { search: true } }),
+  column.accessor(deal => deal.organization ?? undefined, {
+    id: 'organization',
+    header: 'Organization',
+    sortFn: byText,
+    meta: { search: true },
+  }),
   column.accessor(deal => stageOf(deal.stage).name, {
     id: 'stage',
     header: 'Stage',
@@ -29,12 +41,28 @@ const columns = column.columns([
 ])
 
 function show(data = deals) {
-  const onEdit = vi.fn(), onDelete = vi.fn()
-  render(<DataTable label="Deals" data={data} columns={columns} sortedBy="name" searchHint="Search" empty={<p>No deals yet</p>} onEdit={onEdit} onDelete={onDelete} />)
+  const onEdit = vi.fn(),
+    onDelete = vi.fn()
+  render(
+    <DataTable
+      label="Deals"
+      data={data}
+      columns={columns}
+      sortedBy="name"
+      searchHint="Search"
+      empty={<p>No deals yet</p>}
+      onEdit={onEdit}
+      onDelete={onDelete}
+    />,
+  )
   return { onEdit, onDelete }
 }
 
-const names = () => screen.getAllByRole('row').slice(1).map(row => within(row).getAllByRole('cell')[0]!.textContent)
+const names = () =>
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map(row => within(row).getAllByRole('cell')[0]!.textContent)
 const heading = (name: string) => screen.getByRole('button', { name })
 
 test('it starts sorted by the column it was given, ignoring case', () => {

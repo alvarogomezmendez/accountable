@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, func, insert, select, update
+from sqlalchemy import Connection, delete, func, select, update
 
 from app import clock, db
 from app.db import OPEN_STAGES, contacts, deals, organizations
@@ -56,7 +56,7 @@ def get_organizations() -> list[OrganizationRow]:
 @router.post("", status_code=201)
 def add_organization(new: OrganizationNew) -> OrganizationRow:
     with db.write() as connection:
-        id = connection.execute(insert(organizations).values(new.model_dump())).inserted_primary_key[0]
+        id = db.add(connection, organizations, new.model_dump())
         return list_organizations(connection, organizations.c.id == id)[0]
 
 
@@ -89,8 +89,6 @@ def delete_organization(id: int) -> None:
         find(connection, organizations, id, "organization")
         for table in (contacts, deals):
             connection.execute(
-                update(table)
-                .where(table.c.organization_id == id)
-                .values(organization_id=None, updated_at=clock.now())
+                update(table).where(table.c.organization_id == id).values(organization_id=None, updated_at=clock.now())
             )
         connection.execute(delete(organizations).where(organizations.c.id == id))

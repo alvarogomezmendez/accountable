@@ -13,7 +13,8 @@ export function shortMoney(dollars: number) {
   return `$${Math.round(dollars / 10_000) / 100}M`
 }
 
-export const plural = (count: number, one: string, many = `${one}s`) => `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`
+export const plural = (count: number, one: string, many = `${one}s`) =>
+  `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`
 
 const pad = (number: number) => String(number).padStart(2, '0')
 
@@ -32,7 +33,8 @@ export const fullDate = (date: string | null) =>
 
 export const monthName = (month: string) => atMidday(month).toLocaleDateString('en-US', { month: 'short' })
 
-export const monthAndYear = (month: string) => atMidday(month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+export const monthAndYear = (month: string) =>
+  atMidday(month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 
 /** Today, 9:42 AM. Times come in UTC and are shown in this computer's own time. */
 export function when(moment: string, now = new Date()) {

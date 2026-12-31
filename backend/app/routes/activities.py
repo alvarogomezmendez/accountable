@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, insert, select, update
+from sqlalchemy import Connection, delete, select, update
 
 from app import clock, db
 from app.db import activities, contacts, deals
@@ -70,7 +70,7 @@ def add_activity(new: ActivityNew) -> Activity:
         check_link(connection, contacts, values, "contact_id", "contact")
         check_link(connection, deals, values, "deal_id", "deal")
         _check_time(values)
-        id = connection.execute(insert(activities).values(values)).inserted_primary_key[0]
+        id = db.add(connection, activities, values)
         return list_activities(connection, activities.c.id == id)[0]
 
 

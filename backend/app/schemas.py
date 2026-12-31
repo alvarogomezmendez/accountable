@@ -5,7 +5,16 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import AfterValidator, AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field, StrictInt, model_validator
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StrictInt,
+    model_validator,
+)
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 OpenStage = Literal["new", "qualified", "proposal", "negotiation"]
@@ -246,7 +255,7 @@ class DealPage(DealRow):
     open_follow_up_count: int
 
 
-class Activity(BaseModel):
+class Activity(BaseModel, frozen=True):
     id: int
     type: ActivityType
     description: str
@@ -259,7 +268,7 @@ class Activity(BaseModel):
     deal: Link | None
 
 
-class FollowUp(Activity):
+class FollowUp(Activity, frozen=True):
     follow_up_date: date
     state: FollowUpState
 

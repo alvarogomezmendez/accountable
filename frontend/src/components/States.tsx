@@ -31,7 +31,17 @@ export function Problem({ what, error, retry }: { what: string; error: Error; re
 }
 
 /** Says what will be here, and what to do next. */
-export function Empty({ title, children, action, small = false }: { title: string; children?: ReactNode; action?: ReactNode; small?: boolean }) {
+export function Empty({
+  title,
+  children,
+  action,
+  small = false,
+}: {
+  title: string
+  children?: ReactNode
+  action?: ReactNode
+  small?: boolean
+}) {
   return (
     <div className={`grid justify-items-center gap-2 text-center ${small ? 'py-6' : 'py-16'}`}>
       <p className={small ? 'font-semibold' : 'font-serif text-[34px] leading-tight'}>{title}</p>
@@ -41,7 +51,11 @@ export function Empty({ title, children, action, small = false }: { title: strin
   )
 }
 
-const BACK: Record<Section, string> = { organizations: 'Back to organizations', contacts: 'Back to contacts', deals: 'Back to deals' }
+const BACK: Record<Section, string> = {
+  organizations: 'Back to organizations',
+  contacts: 'Back to contacts',
+  deals: 'Back to deals',
+}
 
 export function NotFound({ section, what = 'page' }: { section?: Section; what?: string }) {
   useTitle('Not found')
@@ -51,7 +65,10 @@ export function NotFound({ section, what = 'page' }: { section?: Section; what?:
       <p className="mt-5 mb-6 max-w-[52ch] text-[16px] text-quiet">
         {section ? `This ${what} doesn't exist. It may have been deleted.` : "There's nothing at this address."}
       </p>
-      <Link to={section ? `/${section}` : '/'} className="inline-flex h-11 items-center rounded-lg bg-sea px-5 text-[15px] font-semibold hover:brightness-95">
+      <Link
+        to={section ? `/${section}` : '/'}
+        className="inline-flex h-11 items-center rounded-lg bg-sea px-5 text-[15px] font-semibold hover:brightness-95"
+      >
         {section ? BACK[section] : 'Back to the dashboard'}
       </Link>
     </main>
@@ -75,4 +92,5 @@ export function Loaded<Data>({
   return <Problem what={what} error={query.error} retry={() => query.refetch()} />
 }
 
-export const isMissing = (query: { error: Error | null }) => query.error instanceof ApiError && query.error.status === 404
+export const isMissing = (query: { error: Error | null }) =>
+  query.error instanceof ApiError && query.error.status === 404

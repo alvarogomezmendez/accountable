@@ -7,7 +7,9 @@ import { TYPES, type LoggedType } from '../lib/activities'
 import { fromTimeField, toTimeField } from '../lib/format'
 import { changedFields, useRecordForm } from './useRecordForm'
 
-type Props = { on: { contact_id: number } | { deal_id: number }; record?: undefined; onClose?: undefined } | { on?: undefined; record: Activity; onClose: () => void }
+type Props =
+  | { on: { contact_id: number } | { deal_id: number }; record?: undefined; onClose?: undefined }
+  | { on?: undefined; record: Activity; onClose: () => void }
 
 /** Logs a note, call or email, or edits one. */
 export function ActivityForm({ on, record, onClose }: Props) {
@@ -63,11 +65,17 @@ export function ActivityForm({ on, record, onClose }: Props) {
           rows={3}
           aria-label="Description"
           aria-invalid={!!messageFor('description')}
-          placeholder={{ note: 'What do you want to remember?', call: 'What did you talk about?', email: 'What was it about?' }[type]}
+          placeholder={
+            { note: 'What do you want to remember?', call: 'What did you talk about?', email: 'What was it about?' }[
+              type
+            ]
+          }
           className={`${FIELD} resize-y py-2.5`}
           {...form.register('description', { validate: value => !!value.trim() || 'Enter a description.' })}
         />
-        {messageFor('description') && <p className="text-[13px] font-medium text-raspberry-dark">{messageFor('description')}</p>}
+        {messageFor('description') && (
+          <p className="text-[13px] font-medium text-raspberry-dark">{messageFor('description')}</p>
+        )}
       </div>
       <div className="grid grid-cols-2 items-start gap-4">
         <TextField
@@ -78,11 +86,19 @@ export function ActivityForm({ on, record, onClose }: Props) {
           {...form.register('occurred_at', {
             validate: value => {
               if (!value) return 'Enter a date and time.'
-              return new Date(value) <= new Date() || "This can't be in the future. Use a follow-up date for something still to do."
+              return (
+                new Date(value) <= new Date() ||
+                "This can't be in the future. Use a follow-up date for something still to do."
+              )
             },
           })}
         />
-        <TextField label="Follow-up date" type="date" error={messageFor('follow_up_date')} {...form.register('follow_up_date')} />
+        <TextField
+          label="Follow-up date"
+          type="date"
+          error={messageFor('follow_up_date')}
+          {...form.register('follow_up_date')}
+        />
       </div>
       <div className="flex gap-2">
         <Button type="submit" size="small" disabled={saving}>

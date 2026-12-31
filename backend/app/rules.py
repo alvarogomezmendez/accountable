@@ -7,7 +7,7 @@ from datetime import date
 
 from sqlalchemy import Connection, insert, select, update
 
-from app import clock
+from app import clock, db
 from app.db import OPEN_STAGES, activities, contacts, deals
 from app.errors import Invalid
 
@@ -60,9 +60,9 @@ def add_deal(connection: Connection, values: dict) -> int:
         "position": 0,
     }
     _make_room(connection, stage)
-    deal_id = connection.execute(insert(deals).values(row)).inserted_primary_key[0]
+    deal_id = db.add(connection, deals, row)
     if stage == "won":
-        _make_customer(connection, row.get("contact_id"))
+        _make_customer(connection, values.get("contact_id"))
     return deal_id
 
 
@@ -140,7 +140,10 @@ def _column(connection: Connection, stage: str) -> list[int]:
 
 
 def _number(connection: Connection, column: list[int]) -> None:
-    places = {row.id: row.position for row in connection.execute(select(deals.c.id, deals.c.position).where(deals.c.id.in_(column)))}
+    places = {
+        row.id: row.position
+        for row in connection.execute(select(deals.c.id, deals.c.position).where(deals.c.id.in_(column)))
+    }
     for place, id in enumerate(column):
         if places[id] != place:
             connection.execute(update(deals).where(deals.c.id == id).values(position=place))

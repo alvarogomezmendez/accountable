@@ -108,7 +108,8 @@ def test_a_website_gets_https_when_its_missing(api, typed, saved):
 
 
 @pytest.mark.parametrize(
-    "website", ["javascript:alert(1)", "ftp://acme.com", "mailto:ana@acme.com", "acme", "https://", "a b.com", "http://a.com:x"]
+    "website",
+    ["javascript:alert(1)", "ftp://acme.com", "mailto:ana@acme.com", "acme", "https://", "a b.com", "http://a.com:x"],
 )
 def test_other_kinds_of_address_are_refused(api, website):
     message = "Enter a website address like www.example.com."
@@ -168,14 +169,26 @@ def test_a_contacts_page_lists_the_deals_theyre_the_main_contact_for(api):
 @pytest.mark.parametrize(
     ("table", "values"),
     [
-        (db.deals, dict(name="A", value=-1, stage="new", last_open_stage="new", probability=1, position=0)),
-        (db.deals, dict(name="A", value=1, stage="maybe", last_open_stage="new", probability=1, position=0)),
-        (db.deals, dict(name="A", value=1, stage="won", last_open_stage="won", probability=1, position=0)),
-        (db.deals, dict(name="A", value=1, stage="new", last_open_stage="new", probability=101, position=0)),
-        (db.contacts, dict(name="A", status="friend")),
-        (db.activities, dict(type="visit", contact_id=1, occurred_at=None)),
-        (db.activities, dict(type="note")),
-        (db.activities, dict(type="note", contact_id=1, deal_id=1)),
+        (
+            db.deals,
+            {"name": "A", "value": -1, "stage": "new", "last_open_stage": "new", "probability": 1, "position": 0},
+        ),
+        (
+            db.deals,
+            {"name": "A", "value": 1, "stage": "maybe", "last_open_stage": "new", "probability": 1, "position": 0},
+        ),
+        (
+            db.deals,
+            {"name": "A", "value": 1, "stage": "won", "last_open_stage": "won", "probability": 1, "position": 0},
+        ),
+        (
+            db.deals,
+            {"name": "A", "value": 1, "stage": "new", "last_open_stage": "new", "probability": 101, "position": 0},
+        ),
+        (db.contacts, {"name": "A", "status": "friend"}),
+        (db.activities, {"type": "visit", "contact_id": 1, "occurred_at": None}),
+        (db.activities, {"type": "note"}),
+        (db.activities, {"type": "note", "contact_id": 1, "deal_id": 1}),
     ],
 )
 def test_the_database_has_checks_of_its_own(empty, table, values):

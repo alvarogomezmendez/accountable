@@ -24,7 +24,10 @@ test('an organization can be added, found, edited and deleted from the table', a
 
   await search(page, 'ZEBRA')
   await expect.poll(() => names(page)).toEqual(['Zebra Printing'])
-  await expect(row(page, 'Zebra Printing').getByRole('link', { name: 'zebra.example.com' })).toHaveAttribute('href', 'https://zebra.example.com')
+  await expect(row(page, 'Zebra Printing').getByRole('link', { name: 'zebra.example.com' })).toHaveAttribute(
+    'href',
+    'https://zebra.example.com',
+  )
 
   await page.getByRole('button', { name: 'Edit Zebra Printing' }).click()
   await panel(page).getByLabel('Name').fill('Zebra Press')
@@ -49,7 +52,8 @@ test('columns sort both ways', async ({ page }) => {
   await page.getByRole('button', { name: 'Name', exact: true }).click()
   expect(isSorted((await names(page)).reverse(), alphabetically)).toBe(true)
   await page.getByRole('button', { name: 'Open value' }).click()
-  const values = async () => (await page.locator('tbody tr td:nth-child(6)').allInnerTexts()).map(text => Number(text.replace(/\D/g, '')))
+  const values = async () =>
+    (await page.locator('tbody tr td:nth-child(6)').allInnerTexts()).map(text => Number(text.replace(/\D/g, '')))
   expect(await values()).toEqual((await values()).toSorted((a, b) => a - b))
   await page.getByRole('button', { name: 'Open value' }).click()
   expect(await values()).toEqual((await values()).toSorted((a, b) => b - a))
@@ -61,10 +65,16 @@ test('its page opens its contacts and deals, and deleting it keeps them', async 
   await page.goto('/organizations')
   await row(page, 'Kestrel Hotels').getByRole('link', { name: 'Kestrel Hotels' }).click()
   await expect(page.getByRole('link', { name: 'kestrelhotels.example.com' })).toBeVisible()
-  await page.getByRole('region', { name: 'Contacts' }).getByRole('link', { name: /Amelia Stone/ }).click()
+  await page
+    .getByRole('region', { name: 'Contacts' })
+    .getByRole('link', { name: /Amelia Stone/ })
+    .click()
   await expect(page.getByRole('heading', { level: 1, name: 'Amelia Stone' })).toBeVisible()
   await page.goBack()
-  await page.getByRole('region', { name: 'Deals' }).getByRole('link', { name: /Booking site redesign/ }).click()
+  await page
+    .getByRole('region', { name: 'Deals' })
+    .getByRole('link', { name: /Booking site redesign/ })
+    .click()
   await expect(page.getByRole('heading', { level: 1, name: 'Booking site redesign' })).toBeVisible()
   await page.goBack()
 

@@ -70,17 +70,27 @@ def test_a_failed_backup_changes_nothing(database_file, rows, monkeypatch, capsy
     assert "Nothing was changed" in capsys.readouterr().err
 
 
-def test_a_failed_seed_leaves_the_old_data_in_place(rows, monkeypatch):
+@pytest.mark.parametrize("command", ["seed", "clear"])
+def test_a_damaged_database_is_left_as_it_was(database_file, capsys, command):
+    database_file.write_bytes(b"This isn't a database. " * 100)
+    before = database_file.read_bytes()
+    assert manage.main([command]) == 1
+    assert database_file.read_bytes() == before
+    assert "Nothing was changed" in capsys.readouterr().err
+
+
+def test_a_failed_seed_leaves_the_old_data_in_place(rows, monkeypatch, capsys):
     start_the_app()
     before = [rows(table) for table in TABLES]
 
     def fail(connection):
         connection.execute(organizations.insert().values(name="Half finished"))
-        raise RuntimeError("Something broke")
+        connection.execute(organizations.insert().values(name=None))
 
     monkeypatch.setattr(manage.sample_data, "load", fail)
     assert manage.main(["seed"]) == 1
     assert [rows(table) for table in TABLES] == before
+    assert "Nothing was changed" in capsys.readouterr().err
 
 
 def test_a_first_start_that_fails_can_be_tried_again(rows, monkeypatch):

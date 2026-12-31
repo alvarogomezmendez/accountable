@@ -9,7 +9,8 @@ The docs are organized for future changes: `docs/spec.md` describes the product 
 This needs an internet connection.
 
 1. Install [Node](https://nodejs.org) 26 (or 24.15 or later) and [uv](https://docs.astral.sh/uv/). Node 25 doesn't work.
-2. In this folder, run `npm install`. It sets up both halves of the app, including Python.
+2. To run the checks, install [gitleaks](https://github.com/gitleaks/gitleaks#installing) too. The app doesn't need it.
+3. In this folder, run `npm install`. It sets up both halves of the app, including Python.
 
 If `npm install` says "Unsupported engine", another version of Node is being used. `node --version` shows which.
 
@@ -26,6 +27,9 @@ The first start fills the app with sample data. Your data is kept in `data/accou
 | `npm run clear` | Empties the app, to start real work |
 | `npm run seed` | Replaces everything with the sample data |
 | `npm test` | Runs every test. The end-to-end tests need Chrome |
+| `npm run check` | Runs every check: formatting, lint, types, gitleaks and `npm test` |
+| `npm run check:quick` | The same, without the end-to-end tests |
+| `npm run format` | Fixes the formatting |
 | `npm run types` | Updates the frontend's types after the backend's API changes |
 
 `clear` and `seed` save a backup in `data/backups/` first. To go back to one, stop the app and copy it over `data/accountable.db`.

@@ -17,7 +17,8 @@ test('a deal can be added, found, edited and deleted from the table', async ({ p
 
   await search(page, 'zeppelin')
   const deal = row(page, 'Zeppelin tour')
-  for (const text of ['Tidewater Logistics', 'Marcus Bell', 'Proposal', '$12,500', '65%', 'Late']) await expect(deal).toContainText(text)
+  for (const text of ['Tidewater Logistics', 'Marcus Bell', 'Proposal', '$12,500', '65%', 'Late'])
+    await expect(deal).toContainText(text)
 
   await page.getByRole('button', { name: 'Edit Zeppelin tour' }).click()
   await panel(page).getByLabel('Expected close date').fill('')
@@ -43,8 +44,13 @@ test('columns sort both ways, with stages in order and no date last', async ({ p
   await page.goto('/deals')
   await expect(page.getByRole('row')).toHaveCount(71)
   await expect(page.getByRole('columnheader', { name: 'Close date' })).toHaveAttribute('aria-sort', 'ascending')
-  const dates = async () => (await page.locator('tbody tr td:nth-child(7)').allInnerTexts()).map(text => text.replace(/\s*Late/, ''))
-  const inOrder = (texts: string[], sign: number) => isSorted(texts.filter(text => text !== 'No date'), (a, b) => sign * (Date.parse(a) - Date.parse(b)))
+  const dates = async () =>
+    (await page.locator('tbody tr td:nth-child(7)').allInnerTexts()).map(text => text.replace(/\s*Late/, ''))
+  const inOrder = (texts: string[], sign: number) =>
+    isSorted(
+      texts.filter(text => text !== 'No date'),
+      (a, b) => sign * (Date.parse(a) - Date.parse(b)),
+    )
   const oldest = await dates()
   expect(oldest.slice(-2)).toEqual(['No date', 'No date'])
   expect(inOrder(oldest, 1)).toBe(true)
@@ -53,7 +59,9 @@ test('columns sort both ways, with stages in order and no date last', async ({ p
   expect(newest.slice(-2)).toEqual(['No date', 'No date'])
   expect(inOrder(newest, -1)).toBe(true)
   await page.getByRole('button', { name: 'Stage' }).click()
-  const stages = async () => [...new Set((await page.locator('tbody tr td:nth-child(4)').allInnerTexts()).map(text => text.trim()))]
+  const stages = async () => [
+    ...new Set((await page.locator('tbody tr td:nth-child(4)').allInnerTexts()).map(text => text.trim())),
+  ]
   expect(await stages()).toEqual(['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost'])
 })
 
@@ -73,9 +81,13 @@ test('a failed save keeps what was typed', async ({ page, allowed }) => {
   await page.getByRole('button', { name: 'Add deal' }).click()
   await panel(page).getByLabel('Name').fill('Unlucky')
   await panel(page).getByLabel('Value').fill('700')
-  await page.route('**/api/deals', route => (route.request().method() === 'POST' ? route.fulfill({ status: 500, body: '' }) : route.continue()))
+  await page.route('**/api/deals', route =>
+    route.request().method() === 'POST' ? route.fulfill({ status: 500, body: '' }) : route.continue(),
+  )
   await panel(page).getByRole('button', { name: 'Add deal' }).click()
-  await expect(panel(page).getByRole('alert')).toHaveText("Couldn't save the deal. Check that Accountable is still running, then try again.")
+  await expect(panel(page).getByRole('alert')).toHaveText(
+    "Couldn't save the deal. Check that Accountable is still running, then try again.",
+  )
   await expect(panel(page).getByLabel('Name')).toHaveValue('Unlucky')
   await expect(panel(page).getByLabel('Value')).toHaveValue('700')
   await expect(message(page, 'Deal added')).toHaveCount(0)

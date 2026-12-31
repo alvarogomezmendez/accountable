@@ -21,7 +21,8 @@ export const useOrganizations = () => useQuery({ queryKey: ['organizations'], qu
 export const useContacts = () => useQuery({ queryKey: ['contacts'], queryFn: api.contacts.list })
 export const useDeals = () => useQuery({ queryKey: ['deals'], queryFn: api.deals.list })
 
-export const useOrganization = (id: number) => useQuery({ queryKey: ['organizations', id], queryFn: () => api.organizations.one(id) })
+export const useOrganization = (id: number) =>
+  useQuery({ queryKey: ['organizations', id], queryFn: () => api.organizations.one(id) })
 export const useContact = (id: number) => useQuery({ queryKey: ['contacts', id], queryFn: () => api.contacts.one(id) })
 export const useDeal = (id: number) => useQuery({ queryKey: ['deals', id], queryFn: () => api.deals.one(id) })
 
@@ -59,7 +60,9 @@ export function useRemove(remove: () => Promise<unknown>, onRemoved: () => void,
     mutationFn: remove,
     onSuccess: () => {
       onRemoved()
-      return client.invalidateQueries({ predicate: ({ queryKey }) => !gone || queryKey[0] !== gone[0] || queryKey[1] !== gone[1] })
+      return client.invalidateQueries({
+        predicate: ({ queryKey }) => !gone || queryKey[0] !== gone[0] || queryKey[1] !== gone[1],
+      })
     },
   })
 }

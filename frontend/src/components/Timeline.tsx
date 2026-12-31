@@ -39,7 +39,13 @@ export function Timeline({ section, id }: { section: 'contacts' | 'deals'; id: n
                       <ActivityForm record={entry} onClose={() => setEditing(undefined)} />
                     </li>
                   ) : (
-                    <Entry key={entry.id} entry={entry} showDeal={section === 'contacts'} onEdit={() => setEditing(entry.id)} onDelete={() => setDeleting(entry)} />
+                    <Entry
+                      key={entry.id}
+                      entry={entry}
+                      showDeal={section === 'contacts'}
+                      onEdit={() => setEditing(entry.id)}
+                      onDelete={() => setDeleting(entry)}
+                    />
                   ),
                 )}
               </ol>
@@ -66,12 +72,25 @@ export function Timeline({ section, id }: { section: 'contacts' | 'deals'; id: n
   )
 }
 
-function Entry({ entry, showDeal, onEdit, onDelete }: { entry: Activity; showDeal: boolean; onEdit: () => void; onDelete: () => void }) {
+function Entry({
+  entry,
+  showDeal,
+  onEdit,
+  onDelete,
+}: {
+  entry: Activity
+  showDeal: boolean
+  onEdit: () => void
+  onDelete: () => void
+}) {
   const markDone = useMarkDone()
   const moved = entry.type === 'stage_change'
   return (
     <li className="grid grid-cols-[32px_minmax(0,1fr)_auto] gap-x-3 py-2.5">
-      <span title={typeName(entry.type)} className={`grid size-8 place-items-center rounded-full ${moved ? 'bg-ink text-white' : 'bg-page'}`}>
+      <span
+        title={typeName(entry.type)}
+        className={`grid size-8 place-items-center rounded-full ${moved ? 'bg-ink text-white' : 'bg-page'}`}
+      >
         <Icon name={entry.type} size={17} />
         <span className="sr-only">{typeName(entry.type)}</span>
       </span>
@@ -101,7 +120,13 @@ function Entry({ entry, showDeal, onEdit, onDelete }: { entry: Activity; showDea
             ) : (
               <FollowUpLabel state={followUpState(entry.follow_up_date)} />
             )}
-            <Button kind="soft" size="small" className="h-7!" disabled={markDone.isPending} onClick={() => markDone.mutate({ id: entry.id, done: !entry.done })}>
+            <Button
+              kind="soft"
+              size="small"
+              className="h-7!"
+              disabled={markDone.isPending}
+              onClick={() => markDone.mutate({ id: entry.id, done: !entry.done })}
+            >
               {entry.done ? 'Reopen' : 'Mark done'}
             </Button>
           </div>

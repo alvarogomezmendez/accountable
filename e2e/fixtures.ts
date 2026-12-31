@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url'
 
 export const root = fileURLToPath(new URL('..', import.meta.url))
 
+type Ports = { app: number; api: number }
+
 /** The whole app, started by the same script as `npm run dev`, with its own ports and database. */
 export class App {
   readonly folder = mkdtempSync(join(tmpdir(), 'accountable-e2e-'))
@@ -19,9 +21,9 @@ export class App {
   file?: string
   private child?: ChildProcess
 
-  constructor(slot: number) {
-    this.port = 5300 + slot
-    this.apiPort = 8300 + slot
+  constructor(slot: number, firstPorts: Ports) {
+    this.port = firstPorts.app + slot
+    this.apiPort = firstPorts.api + slot
     this.env = {
       ...process.env,
       ACCOUNTABLE_PORT: String(this.port),
@@ -82,10 +84,15 @@ export class App {
 
 type Allowed = { errors: RegExp[] }
 
-export const test = base.extend<{ allowed: Allowed; freshData: void; watched: void; api: APIRequestContext }, { app: App }>({
+export const test = base.extend<
+  { freshData: void; allowed: Allowed; api: APIRequestContext },
+  { firstPorts: Ports; app: App }
+>({
+  // Each worker adds its own number to these.
+  firstPorts: [{ app: 5300, api: 8300 }, { scope: 'worker' }],
   app: [
-    async ({}, use, info) => {
-      const app = new App(info.parallelIndex)
+    async ({ firstPorts }, use, info) => {
+      const app = new App(info.parallelIndex, firstPorts)
       await app.start()
       await use(app)
       await app.remove()
@@ -104,12 +111,11 @@ export const test = base.extend<{ allowed: Allowed; freshData: void; watched: vo
     { auto: true },
   ],
 
-  /** Console errors a test causes on purpose, such as a refused save. */
-  allowed: async ({}, use) => use({ errors: [] }),
-
   // Every test also fails on a console error, or a request to anywhere but this computer.
-  watched: [
-    async ({ context, allowed }, use) => {
+  // A test adds the errors it causes on purpose to `allowed`, such as a refused save.
+  allowed: [
+    async ({ context }, use) => {
+      const allowed: Allowed = { errors: [] }
       const problems: string[] = []
       const watch = (page: Page) => {
         page.on('pageerror', error => problems.push(`Error: ${error.message}`))
@@ -119,11 +125,12 @@ export const test = base.extend<{ allowed: Allowed; freshData: void; watched: vo
         })
         page.on('request', request => {
           const { protocol, hostname } = new URL(request.url())
-          if (protocol.startsWith('http') && hostname !== 'localhost') problems.push(`Outside request: ${request.url()}`)
+          if (protocol.startsWith('http') && hostname !== 'localhost')
+            problems.push(`Outside request: ${request.url()}`)
         })
       }
       context.on('page', watch)
-      await use()
+      await use(allowed)
       expect(problems.filter(problem => !allowed.errors.some(pattern => pattern.test(problem)))).toEqual([])
     },
     { auto: true },

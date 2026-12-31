@@ -7,7 +7,9 @@ const entries = (page: Page) => timeline(page).getByRole('listitem')
 const logForm = (page: Page) => page.getByRole('form', { name: 'Log activity' })
 
 test('notes, calls and emails can be logged, edited and deleted', async ({ page, api }) => {
-  const deal = await (await api.post('/api/deals', { data: { name: 'Timeline deal', value: 100, stage: 'new' } })).json()
+  const deal = await (
+    await api.post('/api/deals', { data: { name: 'Timeline deal', value: 100, stage: 'new' } })
+  ).json()
   await page.goto(`/deals/${deal.id}`)
   await expect(timeline(page).getByText('Nothing has happened yet')).toBeVisible()
 
@@ -26,10 +28,14 @@ test('notes, calls and emails can be logged, edited and deleted', async ({ page,
 
   // Something from yesterday goes below what happened today.
   await logForm(page).getByLabel('Description').fill('Left a message')
-  await logForm(page).getByLabel('When').fill(`${day(1)}T10:00`)
+  await logForm(page)
+    .getByLabel('When')
+    .fill(`${day(1)}T10:00`)
   await logForm(page).getByRole('button', { name: 'Log activity' }).click()
   await expect(logForm(page).getByText("This can't be in the future.")).toBeVisible()
-  await logForm(page).getByLabel('When').fill(`${day(-1)}T10:00`)
+  await logForm(page)
+    .getByLabel('When')
+    .fill(`${day(-1)}T10:00`)
   await logForm(page).getByRole('button', { name: 'Log activity' }).click()
   await expect(entries(page).last()).toContainText('Left a message')
   await expect(entries(page).last()).toContainText('Yesterday, 10:00 AM')
@@ -69,7 +75,11 @@ test('a follow-up can be marked done and reopened in the timeline', async ({ pag
 
 test("a stage change appears by itself, and a contact shows their deals' activity", async ({ page, api }) => {
   const contact = await (await api.post('/api/contacts', { data: { name: 'Timeline contact' } })).json()
-  const deal = await (await api.post('/api/deals', { data: { name: 'Linked deal', value: 100, stage: 'proposal', contact_id: contact.id } })).json()
+  const deal = await (
+    await api.post('/api/deals', {
+      data: { name: 'Linked deal', value: 100, stage: 'proposal', contact_id: contact.id },
+    })
+  ).json()
   await page.goto(`/deals/${deal.id}`)
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
   await panel(page).getByLabel('Stage').selectOption('Negotiation')

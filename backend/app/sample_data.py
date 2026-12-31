@@ -4,7 +4,10 @@ They're the same every time, apart from the dates, which are worked out from the
 They follow the app's own rules, so a won deal's contact is a customer and each history leads to the deal's stage.
 """
 
+from collections.abc import Iterator
+from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
+from itertools import pairwise
 
 from sqlalchemy import Connection, insert
 
@@ -68,7 +71,11 @@ ORGANIZATIONS = [
 ]  # fmt: skip
 
 # People who don't belong to an organization yet.
-INDEPENDENT = [("Nina Petrova", "Consultant", "lead"), ("Leo Castellanos", None, "lead"), ("Ruth Abernathy", "Interim HR Director", "qualified")]
+INDEPENDENT = [
+    ("Nina Petrova", "Consultant", "lead"),
+    ("Leo Castellanos", None, "lead"),
+    ("Ruth Abernathy", "Interim HR Director", "qualified"),
+]
 
 # Main contact (or just the organization), name, value, probability if it was set by hand,
 # and days until the expected close date. A date in the past makes the deal late.
@@ -218,123 +225,203 @@ AREA_CODES = (206, 312, 415, 503, 617, 720)
 
 def load(connection: Connection) -> None:
     """Adds the sample records to empty tables."""
-    now, today = clock.now(), clock.today()
-
-    def at(day: date, minutes: int) -> datetime:
-        """A time in working hours on a day, and never later than now."""
-        moment = datetime.combine(day, time(9)) + timedelta(minutes=minutes % 480)
-        return min(moment.astimezone(), now - timedelta(minutes=5))
-
-    def closed_on(months_ago: int, day: int) -> date:
-        if months_ago == 0:
-            return max(today.replace(day=1), today - timedelta(days=day))
-        month = today.year * 12 + today.month - 1 - months_ago
-        return date(month // 12, month % 12 + 1, day)
-
-    long_ago = at(today - timedelta(days=420), 0)
-    winners = {contact for contact, *_ in WON_DEALS}
-
-    organization_rows, contact_rows = [], []
-    for name, industry, website, notes, people in [*ORGANIZATIONS, (None, None, None, None, INDEPENDENT)]:
-        if name:
-            organization_rows.append(
-                dict(id=len(organization_rows) + 1, name=name, industry=industry, notes=notes,
-                     website=website and f"https://{website}", created_at=long_ago, updated_at=long_ago)
-            )  # fmt: skip
-        for person, job_title, status in people:
-            place = len(contact_rows)
-            contact_rows.append(
-                dict(id=place + 1, name=person, job_title=job_title,
-                     email=f"{person.lower().replace(' ', '.').replace(chr(39), '')}@example.com",
-                     phone=None if place % 11 == 7 else f"({AREA_CODES[place % 6]}) 555-01{place:02d}",
-                     organization_id=len(organization_rows) if name else None,
-                     status="customer" if person in winners else status, created_at=long_ago, updated_at=long_ago)
-            )  # fmt: skip
-    organization_ids = {row["name"]: row["id"] for row in organization_rows}
-    people = {row["name"]: row for row in contact_rows}
-
-    deal_rows, entries = [], []
-
-    def add_deal(who, name, value, stage, last_open_stage, probability, close_date, position, last_change: date):
-        """Adds a deal, and the stage changes that brought it here from New."""
-        person = people.get(who)
-        number = len(deal_rows) + 1
-        path = list(OPEN_STAGES[: OPEN_STAGES.index(last_open_stage) + 1])
-        # Real deals sometimes skip a stage.
-        if len(path) == 4 and number % 3 == 0:
-            path.remove("qualified")
-        if stage != last_open_stage:
-            path.append(stage)
-        gap = 6 + number * 5 % 9
-        changes = list(zip(path, path[1:]))
-        for index, (before, after) in enumerate(changes):
-            day = last_change - timedelta(days=gap * (len(changes) - 1 - index))
-            entries.append(
-                dict(type="stage_change", contact_id=None, deal_id=number, description="", from_stage=before,
-                     to_stage=after, occurred_at=at(day, number * 53 + 240), follow_up_date=None, done=False)
-            )  # fmt: skip
-        created_at = at(last_change - timedelta(days=gap * len(changes) + 3), number * 31)
-        deal_rows.append(
-            dict(id=number, name=name, value=value, contact_id=person and person["id"],
-                 organization_id=person["organization_id"] if person else organization_ids[who], stage=stage,
-                 last_open_stage=last_open_stage, probability=probability, close_date=close_date, position=position,
-                 created_at=created_at, updated_at=at(last_change, number * 53 + 240))
-        )  # fmt: skip
-
-    for stage, rows in OPEN_DEALS.items():
-        for position, (who, name, value, probability, days) in enumerate(rows):
-            add_deal(
-                who, name, value, stage, stage,
-                USUAL_PROBABILITY[stage] if probability is None else probability,
-                None if days is None else today + timedelta(days=days), position,
-                # Later stages changed more recently, so recent activity has some of each.
-                last_change=today - timedelta(days=2 + position * 5 + (3 - OPEN_STAGES.index(stage)) * 2),
-            )  # fmt: skip
-    for position, (who, name, value, months_ago, day) in enumerate(_newest_first(WON_DEALS)):
-        close_date = closed_on(months_ago, day)
-        add_deal(who, name, value, "won", "negotiation", 100, close_date, position, close_date)
-    for position, (who, name, value, months_ago, day, reached) in enumerate(_newest_first(LOST_DEALS)):
-        close_date = closed_on(months_ago, day)
-        add_deal(who, name, value, "lost", reached, 0, close_date, position, close_date)
-    deal_ids = {row["name"]: row["id"] for row in deal_rows}
-
-    logged = []
-
-    def log(type, on, description, occurred_at, follow_up_date=None, done=False):
-        logged.append(
-            dict(type=type, description=description, occurred_at=occurred_at, follow_up_date=follow_up_date, done=done,
-                 deal_id=deal_ids.get(on), contact_id=None if on in deal_ids else people[on]["id"],
-                 from_stage=None, to_stage=None)
-        )  # fmt: skip
-
-    for index, (type, on, description, days_ago, due) in enumerate(FOLLOW_UPS):
-        log(type, on, description, at(today - timedelta(days=days_ago), index * 67 + 30), today + timedelta(days=due))
-    for type, on, description, hours_ago in LATELY:
-        log(type, on, description, now - timedelta(hours=hours_ago, minutes=hours_ago * 7 % 60))
-    # The rest is history: about four in ten on contacts, and the others on deals while they were moving.
-    for index in range(LOGGED - len(logged)):
-        # Some had a follow-up, which has been done.
-        followed_up = index % 6 == 0
-        if index % 5 < 2:
-            person = contact_rows[index * 7 % len(contact_rows)]
-            type, description = ON_CONTACTS[index % len(ON_CONTACTS)]
-            day = today - timedelta(days=12 + index * 11 % 260)
-            on = person["name"]
-        else:
-            deal = deal_rows[index * 3 % len(deal_rows)]
-            type, description = ON_DEALS[index % len(ON_DEALS)]
-            first, last = deal["created_at"], deal["updated_at"]
-            day = (first + (last - first) * (index % 4 + 1) / 5).astimezone().date()
-            on = deal["name"]
-        done_by = min(day + timedelta(days=4), today)
-        log(type, on, description, at(day, index * 41), done_by if followed_up else None, followed_up)
-
-    entries += logged
+    calendar = _Calendar(clock.now(), clock.today())
+    organization_rows, contact_rows = _companies_and_people(calendar)
+    deal_rows, stage_changes = _deals(calendar, organization_rows, contact_rows)
+    entries = stage_changes + _logged(calendar, contact_rows, deal_rows)
     entries.sort(key=lambda entry: entry["occurred_at"])
     connection.execute(insert(organizations), organization_rows)
     connection.execute(insert(contacts), contact_rows)
     connection.execute(insert(deals), deal_rows)
     connection.execute(insert(activities), entries)
+
+
+@dataclass(frozen=True)
+class _Calendar:
+    """Works out every date and time from the same moment, so they agree."""
+
+    now: datetime
+    today: date
+
+    def days_ago(self, days: int) -> date:
+        return self.today - timedelta(days=days)
+
+    def at(self, day: date, minutes: int) -> datetime:
+        """A time in working hours on a day, and never later than now."""
+        moment = datetime.combine(day, time(9)) + timedelta(minutes=minutes % 480)
+        return min(moment.astimezone(), self.now - timedelta(minutes=5))
+
+    def closed_on(self, months_ago: int, day: int) -> date:
+        if months_ago == 0:
+            return max(self.today.replace(day=1), self.days_ago(day))
+        month = self.today.year * 12 + self.today.month - 1 - months_ago
+        return date(month // 12, month % 12 + 1, day)
+
+
+def _companies_and_people(calendar: _Calendar) -> tuple[list[dict], list[dict]]:
+    long_ago = calendar.at(calendar.days_ago(420), 0)
+    winners = {contact for contact, *_ in WON_DEALS}
+    organization_rows, contact_rows = [], []
+    for name, industry, website, notes, people in [*ORGANIZATIONS, (None, None, None, None, INDEPENDENT)]:
+        if name:
+            organization_rows.append(
+                {
+                    "id": len(organization_rows) + 1,
+                    "name": name,
+                    "industry": industry,
+                    "notes": notes,
+                    "website": website and f"https://{website}",
+                    "created_at": long_ago,
+                    "updated_at": long_ago,
+                }
+            )
+        for person, job_title, status in people:
+            place = len(contact_rows)
+            contact_rows.append(
+                {
+                    "id": place + 1,
+                    "name": person,
+                    "job_title": job_title,
+                    "email": f"{person.lower().replace(' ', '.').replace(chr(39), '')}@example.com",
+                    "phone": None if place % 11 == 7 else f"({AREA_CODES[place % 6]}) 555-01{place:02d}",
+                    "organization_id": len(organization_rows) if name else None,
+                    "status": "customer" if person in winners else status,
+                    "created_at": long_ago,
+                    "updated_at": long_ago,
+                }
+            )
+    return organization_rows, contact_rows
+
+
+def _deals(
+    calendar: _Calendar, organization_rows: list[dict], contact_rows: list[dict]
+) -> tuple[list[dict], list[dict]]:
+    """Every deal, and the stage changes that brought each one here from New."""
+    links = {row["name"]: {"contact_id": None, "organization_id": row["id"]} for row in organization_rows}
+    links |= {row["name"]: {"contact_id": row["id"], "organization_id": row["organization_id"]} for row in contact_rows}
+    deal_rows, stage_changes = [], []
+    for number, (who, last_change, deal) in enumerate(_deals_by_stage(calendar), start=1):
+        path = _path(number, deal["stage"], deal["last_open_stage"])
+        gap = 6 + number * 5 % 9
+        steps = len(path) - 1
+        for step, (before, after) in enumerate(pairwise(path), start=1):
+            day = last_change - timedelta(days=gap * (steps - step))
+            stage_changes.append(
+                {
+                    "type": "stage_change",
+                    "contact_id": None,
+                    "deal_id": number,
+                    "description": "",
+                    "from_stage": before,
+                    "to_stage": after,
+                    "occurred_at": calendar.at(day, number * 53 + 240),
+                    "follow_up_date": None,
+                    "done": False,
+                }
+            )
+        deal_rows.append(
+            {
+                "id": number,
+                **deal,
+                **links[who],
+                "created_at": calendar.at(last_change - timedelta(days=gap * steps + 3), number * 31),
+                "updated_at": calendar.at(last_change, number * 53 + 240),
+            }
+        )
+    return deal_rows, stage_changes
+
+
+def _deals_by_stage(calendar: _Calendar) -> Iterator[tuple[str, date, dict]]:
+    """Each deal's contact or organization, the day its stage last changed, and its own fields."""
+    for stage, rows in OPEN_DEALS.items():
+        for position, (who, name, value, probability, days) in enumerate(rows):
+            # Later stages changed more recently, so recent activity has some of each.
+            last_change = calendar.days_ago(2 + position * 5 + (3 - OPEN_STAGES.index(stage)) * 2)
+            yield (
+                who,
+                last_change,
+                {
+                    "name": name,
+                    "value": value,
+                    "stage": stage,
+                    "last_open_stage": stage,
+                    "probability": USUAL_PROBABILITY[stage] if probability is None else probability,
+                    "close_date": None if days is None else calendar.today + timedelta(days=days),
+                    "position": position,
+                },
+            )
+    won = [(*row, "negotiation") for row in WON_DEALS]
+    for stage, rows in (("won", won), ("lost", LOST_DEALS)):
+        for position, (who, name, value, months_ago, day, reached) in enumerate(_newest_first(rows)):
+            close_date = calendar.closed_on(months_ago, day)
+            yield (
+                who,
+                close_date,
+                {
+                    "name": name,
+                    "value": value,
+                    "stage": stage,
+                    "last_open_stage": reached,
+                    "probability": USUAL_PROBABILITY[stage],
+                    "close_date": close_date,
+                    "position": position,
+                },
+            )
+
+
+def _path(number: int, stage: str, last_open_stage: str) -> list[str]:
+    path: list[str] = list(OPEN_STAGES[: OPEN_STAGES.index(last_open_stage) + 1])
+    # Real deals sometimes skip a stage.
+    if len(path) == 4 and number % 3 == 0:
+        path.remove("qualified")
+    if stage != last_open_stage:
+        path.append(stage)
+    return path
+
+
+def _logged(calendar: _Calendar, contact_rows: list[dict], deal_rows: list[dict]) -> list[dict]:
+    """The notes, calls and emails, on deals and on contacts."""
+    contact_ids = {row["name"]: row["id"] for row in contact_rows}
+    deal_ids = {row["name"]: row["id"] for row in deal_rows}
+    logged = []
+
+    def log(type, on, description, occurred_at, follow_up_date=None, done=False):
+        logged.append(
+            {
+                "type": type,
+                "description": description,
+                "occurred_at": occurred_at,
+                "follow_up_date": follow_up_date,
+                "done": done,
+                "deal_id": deal_ids.get(on),
+                "contact_id": None if on in deal_ids else contact_ids[on],
+                "from_stage": None,
+                "to_stage": None,
+            }
+        )
+
+    for index, (type, on, description, days_ago, due) in enumerate(FOLLOW_UPS):
+        occurred_at = calendar.at(calendar.days_ago(days_ago), index * 67 + 30)
+        log(type, on, description, occurred_at, calendar.today + timedelta(days=due))
+    for type, on, description, hours_ago in LATELY:
+        log(type, on, description, calendar.now - timedelta(hours=hours_ago, minutes=hours_ago * 7 % 60))
+    # The rest is history: about four in ten on contacts, and the others on deals while they were moving.
+    for index in range(LOGGED - len(logged)):
+        # Some had a follow-up, which has been done.
+        followed_up = index % 6 == 0
+        if index % 5 < 2:
+            type, description = ON_CONTACTS[index % len(ON_CONTACTS)]
+            on = contact_rows[index * 7 % len(contact_rows)]["name"]
+            day = calendar.days_ago(12 + index * 11 % 260)
+        else:
+            type, description = ON_DEALS[index % len(ON_DEALS)]
+            deal = deal_rows[index * 3 % len(deal_rows)]
+            on = deal["name"]
+            first, last = deal["created_at"], deal["updated_at"]
+            day = (first + (last - first) * (index % 4 + 1) / 5).astimezone().date()
+        done_by = min(day + timedelta(days=4), calendar.today)
+        log(type, on, description, calendar.at(day, index * 41), done_by if followed_up else None, followed_up)
+    return logged
 
 
 def _newest_first(rows: list[tuple]) -> list[tuple]:

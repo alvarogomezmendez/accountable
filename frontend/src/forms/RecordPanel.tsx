@@ -38,18 +38,38 @@ export function DealPanel({ id, start, onClose }: Props & { start?: DealStart })
 type EditProps = { id: number; onClose: () => void }
 
 function EditOrganization({ id, onClose }: EditProps) {
-  return <Record query={useOrganization(id)} what="the organization">{record => <OrganizationForm record={record} onClose={onClose} />}</Record>
+  return (
+    <Record query={useOrganization(id)} what="the organization">
+      {record => <OrganizationForm record={record} onClose={onClose} />}
+    </Record>
+  )
 }
 
 function EditContact({ id, onClose }: EditProps) {
-  return <Record query={useContact(id)} what="the contact">{record => <ContactForm record={record} onClose={onClose} />}</Record>
+  return (
+    <Record query={useContact(id)} what="the contact">
+      {record => <ContactForm record={record} onClose={onClose} />}
+    </Record>
+  )
 }
 
 function EditDeal({ id, onClose }: EditProps) {
-  return <Record query={useDeal(id)} what="the deal">{record => <DealForm record={record} onClose={onClose} />}</Record>
+  return (
+    <Record query={useDeal(id)} what="the deal">
+      {record => <DealForm record={record} onClose={onClose} />}
+    </Record>
+  )
 }
 
-function Record<Data>({ query, what, children }: { query: UseQueryResult<Data>; what: string; children: (data: Data) => ReactNode }) {
+function Record<Data>({
+  query,
+  what,
+  children,
+}: {
+  query: UseQueryResult<Data>
+  what: string
+  children: (data: Data) => ReactNode
+}) {
   // Waits for the latest, so the form never opens on what the record used to say.
   if (query.data !== undefined && query.isFetchedAfterMount) return children(query.data)
   return (

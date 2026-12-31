@@ -13,7 +13,12 @@ export type LoggedType = (typeof TYPES)[number]['id']
 export const typeName = (type: Activity['type']) => TYPES.find(({ id }) => id === type)?.name ?? 'Stage change'
 
 /** What happened, such as "Moved from Proposal to Negotiation". */
-export function whatHappened({ type, description, from_stage, to_stage }: Pick<Activity, 'type' | 'description' | 'from_stage' | 'to_stage'>) {
+export function whatHappened({
+  type,
+  description,
+  from_stage,
+  to_stage,
+}: Pick<Activity, 'type' | 'description' | 'from_stage' | 'to_stage'>) {
   if (type !== 'stage_change') return description
   return `Moved from ${stageOf(from_stage!).name} to ${stageOf(to_stage!).name}`
 }
@@ -25,5 +30,7 @@ export function followUpState(date: string, today = isoDate()) {
 
 /** Where an activity belongs, and the address of that page. */
 export function parentOf({ contact, deal }: Pick<Activity, 'contact' | 'deal'>) {
-  return deal ? { name: deal.name, path: `/deals/${deal.id}` } : { name: contact!.name, path: `/contacts/${contact!.id}` }
+  return deal
+    ? { name: deal.name, path: `/deals/${deal.id}` }
+    : { name: contact!.name, path: `/contacts/${contact!.id}` }
 }

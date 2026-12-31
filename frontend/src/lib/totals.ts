@@ -14,4 +14,5 @@ export function totals(deals: Figures[]) {
   return { count: deals.length, value, expected: Math.floor((weighted + 50) / 100) }
 }
 
-export const openTotals = (deals: (Figures & Pick<DealRow, 'stage'>)[]) => totals(deals.filter(deal => stageOf(deal.stage).open))
+export const openTotals = (deals: (Figures & Pick<DealRow, 'stage'>)[]) =>
+  totals(deals.filter(deal => stageOf(deal.stage).open))

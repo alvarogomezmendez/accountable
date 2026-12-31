@@ -11,7 +11,16 @@ test('a column adds up its deals', () => {
 })
 
 // The same cases as the backend's test_halves_round_up, as a sum of value times probability.
-test.each([[0, 0], [49, 0], [50, 1], [149, 1], [150, 2], [250, 3], [350, 4], [12_345_650, 123_457]])('%i hundredths round to %i', (hundredths, dollars) => {
+test.each([
+  [0, 0],
+  [49, 0],
+  [50, 1],
+  [149, 1],
+  [150, 2],
+  [250, 3],
+  [350, 4],
+  [12_345_650, 123_457],
+])('%i hundredths round to %i', (hundredths, dollars) => {
   expect(totals([deal(hundredths, 1)]).expected).toBe(dollars)
 })
 

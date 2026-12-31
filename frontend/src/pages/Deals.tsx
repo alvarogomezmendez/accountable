@@ -56,8 +56,18 @@ const columns = column.columns([
     meta: { search: true, width: '106px' },
     cell: ({ row }) => <StageLabel stage={row.original.stage} />,
   }),
-  column.accessor('value', { header: 'Value', sortFn: byNumber, meta: { right: true, width: '92px' }, cell: cell => <span className="num">{money(cell.getValue())}</span> }),
-  column.accessor('probability', { header: 'Probability', sortFn: byNumber, meta: { right: true, width: '100px' }, cell: cell => <span className="num">{cell.getValue()}%</span> }),
+  column.accessor('value', {
+    header: 'Value',
+    sortFn: byNumber,
+    meta: { right: true, width: '92px' },
+    cell: cell => <span className="num">{money(cell.getValue())}</span>,
+  }),
+  column.accessor('probability', {
+    header: 'Probability',
+    sortFn: byNumber,
+    meta: { right: true, width: '100px' },
+    cell: cell => <span className="num">{cell.getValue()}%</span>,
+  }),
   column.accessor(row => row.close_date ?? undefined, {
     id: 'close_date',
     header: 'Close date',

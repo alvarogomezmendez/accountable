@@ -6,8 +6,18 @@ const column = (page: Page, name: string) => page.getByRole('region', { name, ex
 const cards = (page: Page, name: string) => column(page, name).getByRole('listitem')
 const card = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: name })
 const namesIn = async (page: Page, stage: string) =>
-  (await cards(page, stage).allInnerTexts()).map(text => text.split('\n').map(line => line.trim()).filter(line => line && line !== 'Late')[1])
-const total = (page: Page, name: string) => page.getByRole('group', { name }).innerText().then(text => text.split('\n').at(-1))
+  (await cards(page, stage).allInnerTexts()).map(
+    text =>
+      text
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line && line !== 'Late')[1],
+  )
+const total = (page: Page, name: string) =>
+  page
+    .getByRole('group', { name })
+    .innerText()
+    .then(text => text.split('\n').at(-1))
 
 /** Drags a card onto the top half of another, or into a column's empty space. */
 async function drag(page: Page, name: string, to: { above: string } | { column: string }) {
@@ -34,9 +44,17 @@ test('a card dragged to another column takes its stage, and stays where it was d
 
   const save = saved(page)
   await drag(page, 'Design system', { above: 'Rebrand and launch' })
-  await expect.poll(() => namesIn(page, 'Negotiation')).toEqual([
-    'Patient portal', 'Support retainer', 'Design system', 'Rebrand and launch', 'Site inspection app', 'Show home signage', 'Care team training',
-  ])
+  await expect
+    .poll(() => namesIn(page, 'Negotiation'))
+    .toEqual([
+      'Patient portal',
+      'Support retainer',
+      'Design system',
+      'Rebrand and launch',
+      'Site inspection app',
+      'Show home signage',
+      'Care team training',
+    ])
   await expect(column(page, 'Negotiation')).toContainText('$352,500')
   await expect(column(page, 'Proposal')).toContainText('6 deals')
   await expect(card(page, 'Design system')).toContainText('75%')
@@ -46,7 +64,9 @@ test('a card dragged to another column takes its stage, and stays where it was d
   await save
 
   await page.reload()
-  await expect.poll(async () => (await namesIn(page, 'Negotiation')).slice(1, 4)).toEqual(['Support retainer', 'Design system', 'Rebrand and launch'])
+  await expect
+    .poll(async () => (await namesIn(page, 'Negotiation')).slice(1, 4))
+    .toEqual(['Support retainer', 'Design system', 'Rebrand and launch'])
   await page.goto('/deals')
   await search(page, 'design system')
   await expect(row(page, 'Design system')).toContainText('Negotiation')
@@ -59,10 +79,14 @@ test('a card can change place within its column', async ({ page }) => {
   const before = await column(page, 'Qualified').locator('> div').first().innerText()
   const save = saved(page)
   await drag(page, 'Intranet rollout', { above: 'Reporting build' })
-  await expect.poll(async () => (await namesIn(page, 'Qualified')).slice(0, 3)).toEqual(['Intranet rollout', 'Reporting build', 'Manager coaching'])
+  await expect
+    .poll(async () => (await namesIn(page, 'Qualified')).slice(0, 3))
+    .toEqual(['Intranet rollout', 'Reporting build', 'Manager coaching'])
   await save
   await page.reload()
-  await expect.poll(async () => (await namesIn(page, 'Qualified')).slice(0, 3)).toEqual(['Intranet rollout', 'Reporting build', 'Manager coaching'])
+  await expect
+    .poll(async () => (await namesIn(page, 'Qualified')).slice(0, 3))
+    .toEqual(['Intranet rollout', 'Reporting build', 'Manager coaching'])
   await expect(card(page, 'Intranet rollout')).toContainText('30%')
   expect(await column(page, 'Qualified').locator('> div').first().innerText()).toBe(before)
 })
@@ -120,7 +144,9 @@ test('a move that fails goes back, with a message', async ({ page, allowed }) =>
   const [before, header] = [await namesIn(page, 'New'), await total(page, 'Expected revenue')]
   await page.route('**/move', route => route.fulfill({ status: 500, body: '' }))
   await drag(page, 'Service blueprint', { column: 'Won' })
-  await expect(message(page, "Couldn't move Service blueprint. Check that Accountable is still running, then try again.")).toBeVisible()
+  await expect(
+    message(page, "Couldn't move Service blueprint. Check that Accountable is still running, then try again."),
+  ).toBeVisible()
   await expect.poll(() => namesIn(page, 'New')).toEqual(before)
   expect(await total(page, 'Expected revenue')).toBe(header)
 })

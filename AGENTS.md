@@ -14,8 +14,11 @@ Read `docs/spec.md` first. It describes the whole product as it stands today, an
 
 Only read the folder in `docs/changes/` for the change you're working on, which is the one named after the current branch. The others are history, and may no longer match the product.
 
-## Tests
+## Checks
 
-`npm test` runs everything: backend and frontend unit tests, the type checks, and the end-to-end tests in Chrome. It fails if any of them fails. Run it before you call a piece of work done, and fix what fails.
+`npm run check` runs everything: formatting, lint, types, gitleaks, the unit tests with at least 80% coverage, and the end-to-end tests in Chrome. It fails if any of them fails. Run it before you call a piece of work done, and fix what fails, without weakening a rule. If a rule doesn't suit the project, ask first.
+
+- `npm run check:quick` leaves out the end-to-end tests. Use it while you work
+- `npm run format` fixes the formatting
 
 Update `docs/STATUS.md` when you finish a piece of work

@@ -1,5 +1,17 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { fromTimeField, fullDate, isoDate, money, monthName, plural, shortAddress, shortDate, shortMoney, toTimeField, when } from './format'
+import {
+  fromTimeField,
+  fullDate,
+  isoDate,
+  money,
+  monthName,
+  plural,
+  shortAddress,
+  shortDate,
+  shortMoney,
+  toTimeField,
+  when,
+} from './format'
 
 test('money is whole dollars', () => {
   expect(money(12500)).toBe('$12,500')

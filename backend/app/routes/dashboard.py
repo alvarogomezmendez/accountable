@@ -7,11 +7,22 @@ from app import clock, db
 from app.db import OPEN_STAGES, activities, deals
 from app.routes.activities import list_activities
 from app.rules import expected, is_open
-from app.schemas import Dashboard, FollowUp, FunnelFigures, MonthFigures, MonthWon, OpenFigures, StageFigures
+from app.schemas import (
+    Dashboard,
+    FollowUp,
+    FollowUpState,
+    FunnelFigures,
+    FunnelStage,
+    MonthFigures,
+    MonthWon,
+    OpenFigures,
+    OpenStage,
+    StageFigures,
+)
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
-FUNNEL = (*OPEN_STAGES, "won")
+FUNNEL: tuple[FunnelStage, ...] = (*OPEN_STAGES, "won")
 
 
 def months_until(today: date) -> list[date]:
@@ -31,7 +42,7 @@ def _month_figures(connection: Connection, months: list[date]) -> list[MonthFigu
     return [MonthFigures(month=month, revenue=revenue, deals=count) for month, (revenue, count) in totals.items()]
 
 
-def _stage_sums(connection: Connection) -> dict[str, tuple[int, int, int]]:
+def _stage_sums(connection: Connection) -> dict[OpenStage, tuple[int, int, int]]:
     """Each open stage's number of deals, value, and value times probability."""
     query = (
         select(deals.c.stage, func.count(), func.sum(deals.c.value), func.sum(deals.c.value * deals.c.probability))
@@ -55,19 +66,19 @@ def _funnel(connection: Connection, since: date) -> list[FunnelFigures]:
     return [FunnelFigures(stage=stage, value=value) for stage, value in totals.items()]
 
 
+def _state(due: date, today: date) -> FollowUpState:
+    if due < today:
+        return "overdue"
+    return "today" if due == today else "upcoming"
+
+
 def _follow_ups(connection: Connection, today: date) -> list[FollowUp]:
     waiting = list_activities(connection, activities.c.follow_up_date.is_not(None), activities.c.done.is_(False))
     waiting.sort(key=lambda activity: (activity.follow_up_date, activity.id))
     return [
-        FollowUp(
-            **dict(activity),
-            state="overdue"
-            if activity.follow_up_date < today
-            else "today"
-            if activity.follow_up_date == today
-            else "upcoming",
-        )
+        FollowUp(**dict(activity), state=_state(activity.follow_up_date, today))
         for activity in waiting
+        if activity.follow_up_date
     ]
 
 

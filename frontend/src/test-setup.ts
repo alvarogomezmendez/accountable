@@ -6,3 +6,12 @@ afterEach(cleanup)
 
 // jsdom has no scrolling.
 window.scrollTo = () => {}
+Element.prototype.scrollTo = () => {}
+Element.prototype.scrollIntoView = () => {}
+
+// Nor does it lay anything out.
+window.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}

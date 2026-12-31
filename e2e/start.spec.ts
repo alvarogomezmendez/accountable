@@ -8,7 +8,11 @@ test('the start command opens on the dashboard, with sample data in every sectio
   await page.goto(app.url)
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Headline figures' })).toContainText('28 open deals')
-  for (const [name, count] of [['Organizations', '25 organizations'], ['Contacts', '60 contacts'], ['Deals', '70 deals']] as const) {
+  for (const [name, count] of [
+    ['Organizations', '25 organizations'],
+    ['Contacts', '60 contacts'],
+    ['Deals', '70 deals'],
+  ] as const) {
     await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name }).click()
     await expect(page.getByText(count, { exact: true })).toBeVisible()
   }
@@ -32,7 +36,8 @@ test('changes survive a refresh and a full restart', async ({ page, app }) => {
 })
 
 test('a taken port gives a clear message', async ({ app }) => {
-  const start = (env: NodeJS.ProcessEnv) => spawnSync(process.execPath, [join(root, 'scripts', 'dev.mjs')], { env: { ...app.env, ...env }, encoding: 'utf8' })
+  const start = (env: NodeJS.ProcessEnv) =>
+    spawnSync(process.execPath, [join(root, 'scripts', 'dev.mjs')], { env: { ...app.env, ...env }, encoding: 'utf8' })
   const frontend = start({})
   expect(frontend.status).toBe(1)
   expect(frontend.stderr).toContain(`Port ${app.port} is already in use, so Accountable can't start.`)

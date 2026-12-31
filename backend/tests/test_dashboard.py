@@ -3,9 +3,9 @@
 from datetime import date, timedelta
 
 import pytest
-from conftest import NOW, day
 
 from app.routes.dashboard import months_until
+from conftest import NOW, day
 
 
 @pytest.fixture
