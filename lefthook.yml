@@ -1,0 +1,43 @@
+# The tests are left out so that a commit stays quick. npm run check has them.
+glob_matcher: doublestar
+
+pre-commit:
+  # One after another, so lint sees the formatted files.
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            glob:
+              - "{frontend,e2e,scripts}/**/*"
+              - "*.{js,ts}"
+              - ".prettierrc.json"
+              - "package.json"
+            run: npx prettier --write --ignore-unknown --log-level warn {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            glob: "backend/**/*.py"
+            run: uv run --no-sync ruff format {staged_files}
+            stage_fixed: true
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            glob: "**/*.{js,mjs,ts,tsx}"
+            run: npx eslint --max-warnings 0 --no-warn-ignored {staged_files}
+          - name: ruff check
+            glob: "backend/**/*.py"
+            run: uv run --no-sync ruff check {staged_files}
+          # A change in one file can break the types in another, so these look at everything.
+          - name: tsc
+            root: frontend/
+            glob: "**/*.{ts,tsx,json}"
+            run: npx tsc --noEmit
+          - name: ty
+            glob: "backend/**/*.py"
+            run: uv run --no-sync ty check --error-on-warning
+          - name: gitleaks
+            run: gitleaks git --staged --no-banner --no-color --redact --verbose

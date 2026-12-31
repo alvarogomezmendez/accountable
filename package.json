@@ -28,6 +28,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
+    "lefthook": "^2.3.3",
     "prettier": "^3.10.3",
     "typescript": "^6.0.0",
     "typescript-eslint": "^8.79.0"
@@ -41,6 +42,7 @@
     }
   },
   "allowScripts": {
-    "fsevents": false
+    "fsevents": false,
+    "lefthook": true
   }
 }
