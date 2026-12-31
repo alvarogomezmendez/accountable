@@ -4,6 +4,8 @@ The MVP is built, on the `feature/mvp` branch. It does everything in `docs/spec.
 
 The docs are organized for future changes: `docs/spec.md` describes the product as it stands, and each change has a folder in `docs/changes/`.
 
+The harness is in place: `npm run check`, hooks for git and Claude Code, and CI on GitHub. `docs/TECH_STACK.md` says what each one runs. CI hasn't run on GitHub yet.
+
 ## Setting up, once
 
 This needs an internet connection.

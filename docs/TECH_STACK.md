@@ -42,4 +42,6 @@ Hooks run these by themselves:
 - When Claude Code finishes a turn, it runs `npm run check:quick`, and is sent back once to fix what fails
 - Claude Code can't edit `.env`
 
+On GitHub, `.github/workflows/ci.yml` runs gitleaks and then `npm run check` on every push to any branch. If it fails, the run has the Playwright report.
+
 The Claude Code hooks are set up in `.claude/settings.json`, with their scripts in `scripts/hooks/`.

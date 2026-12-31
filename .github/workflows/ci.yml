@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # First, so a leaked secret fails the run straight away.
+      - name: Install gitleaks
+        env:
+          VERSION: 8.30.1
+        run: |
+          cd "$RUNNER_TEMP"
+          archive="gitleaks_${VERSION}_linux_x64.tar.gz"
+          url="https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}"
+          curl -fsSL --retry 3 -O "$url/$archive" -O "$url/gitleaks_${VERSION}_checksums.txt"
+          sha256sum --check --ignore-missing "gitleaks_${VERSION}_checksums.txt"
+          sudo tar -xzf "$archive" -C /usr/local/bin gitleaks
+      - name: Look for secrets
+        run: gitleaks dir . --no-banner --no-color --redact --verbose
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      # It has no major version tags, so this needs the full version.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: latest
+      # This runs uv sync too.
+      - run: npm ci
+      - run: npm run check
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          # There's no report if it failed before the end-to-end tests.
+          if-no-files-found: ignore
